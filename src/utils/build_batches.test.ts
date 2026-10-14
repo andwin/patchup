@@ -168,3 +168,25 @@ test('build one batch per group when several groups are provided', () => {
 
   expect(result).toEqual(expected)
 })
+
+test('merge packages that match a wildcard pattern in a group', () => {
+  const updates: Update[] = [vitestInWww, sassInWww, vitestUiInWww]
+  const combine = false
+  const groups = [['vitest', '@vitest/*']]
+  const expected: Update[][] = [[vitestInWww, vitestUiInWww], [sassInWww]]
+
+  const result = buildBatches(updates, combine, groups)
+
+  expect(result).toEqual(expected)
+})
+
+test('merge packages into one batch when a single wildcard pattern matches several of them', () => {
+  const updates: Update[] = [reactInWww, sassInWww, reactDomInWww]
+  const combine = false
+  const groups = [['react*']]
+  const expected: Update[][] = [[reactInWww, reactDomInWww], [sassInWww]]
+
+  const result = buildBatches(updates, combine, groups)
+
+  expect(result).toEqual(expected)
+})

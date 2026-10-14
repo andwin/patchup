@@ -39,3 +39,21 @@ test('returns all workspaces if no filter is provided', () => {
 
   expect(result).toEqual(expected)
 })
+
+test('filter workspaces by a wildcard pattern', () => {
+  const workspaces: Workspace[] = [
+    { name: 'root', root: true },
+    { name: 'packages/web', root: false },
+    { name: 'packages/admin', root: false },
+    { name: 'tools/cli', root: false },
+  ]
+  const filter = ['packages/*']
+  const expected: Workspace[] = [
+    { name: 'packages/web', root: false },
+    { name: 'packages/admin', root: false },
+  ]
+
+  const result = filterWorkspaces(workspaces, filter)
+
+  expect(result).toEqual(expected)
+})

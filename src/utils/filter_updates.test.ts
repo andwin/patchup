@@ -289,3 +289,51 @@ test('filter updates by both package names and max version diff', () => {
 
   expect(result).toEqual(expected)
 })
+
+test('filter packages by a wildcard pattern', () => {
+  const updates: Update[] = [
+    {
+      packageName: 'react',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '18.3.1',
+      latestVersion: '19.2.0',
+    },
+    {
+      packageName: 'react-dom',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '18.3.1',
+      latestVersion: '19.2.0',
+    },
+    {
+      packageName: 'sass',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'patch',
+      currentVersion: '1.96.0',
+      latestVersion: '1.96.1',
+    },
+  ]
+  const packages = ['react*']
+  const maxVersionDiff = undefined
+  const expected: Update[] = [
+    {
+      packageName: 'react',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '18.3.1',
+      latestVersion: '19.2.0',
+    },
+    {
+      packageName: 'react-dom',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '18.3.1',
+      latestVersion: '19.2.0',
+    },
+  ]
+
+  const result = filterUpdates(updates, packages, maxVersionDiff)
+
+  expect(result).toEqual(expected)
+})

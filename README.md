@@ -10,6 +10,7 @@ Automatically update npm packages one at a time, running tests after each update
 - Supports npm and pnpm workspaces
 - Interactive package selection
 - Filter by workspace, package name, or version diff (patch/minor/major)
+- Match workspace and package names with `*` wildcards, e.g. `@lexical/*`
 - Update related packages together in a single batch
 
 ## Usage
@@ -23,14 +24,14 @@ npx patchup [options]
 | Option | Alias | Description |
 |--------|-------|-------------|
 | `--help` | `-h` | Display usage guide |
-| `--workspace <name>` | `-w` | Filter by workspace name (can be used multiple times) |
-| `--package <name>` | `-p` | Filter by package name (can be used multiple times) |
+| `--workspace <name>` | `-w` | Filter by workspace name (can be used multiple times). Supports `*` as a wildcard |
+| `--package <name>` | `-p` | Filter by package name (can be used multiple times). Supports `*` as a wildcard |
 | `--max-version-diff <diff>` | `-m` | Filter by max version diff: `patch`, `minor`, or `major` |
 | `--test <command>` | | Custom test command (default: `pnpm test`) |
 | `--pre-update <command>` | | Custom command to run before updating packages |
 | `--auto` | `-a` | Automatically apply all updates matching the filters |
 | `--combine` | `-c` | Apply all updates together, run the tests once, and commit as a single commit |
-| `--group <packages>` | `-g` | Comma separated packages to update together (can be used multiple times). Ignored when `--combine` is used |
+| `--group <packages>` | `-g` | Comma separated packages to update together (can be used multiple times). Supports `*` as a wildcard. Ignored when `--combine` is used |
 
 ### Examples
 
@@ -52,7 +53,19 @@ npx patchup -a -c
 
 # Update react and react-dom together in a single commit
 npx patchup -g "react,react-dom"
+
+# Update vitest and all @vitest/* packages together in a single commit
+npx patchup -g "vitest,@vitest/*"
+
+# Only update packages in workspaces under packages/
+npx patchup -w "packages/*"
 ```
+
+### Wildcards
+
+`--workspace`, `--package` and `--group` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system.
+
+Workspace names differ between package managers. With npm the name is the directory path, e.g. `packages/utils`, so `packages/*` works. With pnpm the name comes from `package.json`, e.g. `@repo/utils`, so use `@repo/*` instead.
 
 ## Development
 

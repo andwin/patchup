@@ -1,4 +1,5 @@
 import type Update from '../types/update'
+import matchesPattern from './matches_pattern'
 
 const buildBatches = (
   updates: Update[],
@@ -12,7 +13,7 @@ const buildBatches = (
 
   for (const update of updates) {
     const groupIndex = groups.findIndex((group) =>
-      group.includes(update.packageName),
+      group.some((pattern) => matchesPattern(pattern, update.packageName)),
     )
 
     if (groupIndex === -1) {

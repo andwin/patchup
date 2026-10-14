@@ -25,14 +25,16 @@ const commandLineArgsDefinitions: OptionDefinitionWithDescription[] = [
     alias: 'w',
     type: String,
     multiple: true,
-    description: 'Filter updates by workspace name.',
+    description:
+      'Filter updates by workspace name. Supports * as a wildcard, e.g. "@repo/*".',
   },
   {
     name: 'package',
     alias: 'p',
     type: String,
     multiple: true,
-    description: 'Filter updates by package name.',
+    description:
+      'Filter updates by package name. Supports * as a wildcard, e.g. "@lexical/*".',
   },
   {
     name: 'max-version-diff',
@@ -71,7 +73,7 @@ const commandLineArgsDefinitions: OptionDefinitionWithDescription[] = [
     type: String,
     multiple: true,
     description:
-      'Comma separated packages to update together in a single batch when selected for the same workspace. Ignored when --combine is used, since that already applies every update as one batch.',
+      'Comma separated packages to update together in a single batch when selected for the same workspace. Supports * as a wildcard, e.g. "vitest,@vitest/*". Ignored when --combine is used, since that already applies every update as one batch.',
   },
 ]
 

@@ -40,7 +40,7 @@ test('reject a group with fewer than two package names', () => {
   expect(() => verifyGroups(groups)).toThrow()
 
   expect(consoleError).toHaveBeenCalledWith(
-    'Invalid --group: "react". A group needs at least two package names',
+    'Invalid --group: "react". A group needs at least two package names or a pattern with *',
   )
   expect(processExit).toHaveBeenCalledWith(1)
 })
@@ -68,4 +68,22 @@ test('reject a package that is listed in more than one group', () => {
     'Invalid --group: "react" is listed in more than one group',
   )
   expect(processExit).toHaveBeenCalledWith(1)
+})
+
+test('accept a group with a single wildcard pattern', () => {
+  const groups = [['@lexical/*']]
+
+  verifyGroups(groups)
+
+  expect(consoleError).not.toHaveBeenCalled()
+  expect(processExit).not.toHaveBeenCalled()
+})
+
+test('accept a group that mixes a package name with a wildcard pattern', () => {
+  const groups = [['vitest', '@vitest/*']]
+
+  verifyGroups(groups)
+
+  expect(consoleError).not.toHaveBeenCalled()
+  expect(processExit).not.toHaveBeenCalled()
 })

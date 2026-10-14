@@ -2,9 +2,11 @@ export const verifyGroups = (groups: string[][]) => {
   const seenPackages = new Set<string>()
 
   for (const group of groups) {
-    if (group.length < 2) {
+    const hasPattern = group.some((packageName) => packageName.includes('*'))
+
+    if (group.length < 2 && !hasPattern) {
       console.error(
-        `Invalid --group: "${group.join(',')}". A group needs at least two package names`,
+        `Invalid --group: "${group.join(',')}". A group needs at least two package names or a pattern with *`,
       )
       process.exit(1)
     }
