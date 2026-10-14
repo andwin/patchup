@@ -87,3 +87,34 @@ test('accept a group that mixes a package name with a wildcard pattern', () => {
   expect(consoleError).not.toHaveBeenCalled()
   expect(processExit).not.toHaveBeenCalled()
 })
+
+test('reject a package name that is matched by a pattern in another group', () => {
+  const groups = [['react*'], ['react-dom', 'scheduler']]
+
+  expect(() => verifyGroups(groups)).toThrow()
+
+  expect(consoleError).toHaveBeenCalledWith(
+    'Invalid --group: "react-dom" is already matched by "react*" in another group',
+  )
+  expect(processExit).toHaveBeenCalledWith(1)
+})
+
+test('reject a package name that is matched by a pattern in the same group', () => {
+  const groups = [['react', 'react*']]
+
+  expect(() => verifyGroups(groups)).toThrow()
+
+  expect(consoleError).toHaveBeenCalledWith(
+    'Invalid --group: "react,react*". "react" is already matched by "react*"',
+  )
+  expect(processExit).toHaveBeenCalledWith(1)
+})
+
+test('accept a package name that is not matched by patterns in other groups', () => {
+  const groups = [['@vitest/*'], ['react', 'react-dom']]
+
+  verifyGroups(groups)
+
+  expect(consoleError).not.toHaveBeenCalled()
+  expect(processExit).not.toHaveBeenCalled()
+})

@@ -65,6 +65,8 @@ npx patchup -w "packages/*"
 
 `--workspace`, `--package` and `--group` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system.
 
+A package name in one group may not be matched by a pattern in another group, e.g. `-g "react*" -g "react-dom,scheduler"` is rejected. Two patterns that match the same package cannot be detected up front. In that case the first group wins.
+
 Workspace names differ between package managers. With npm the name is the directory path, e.g. `packages/utils`, so `packages/*` works. With pnpm the name comes from `package.json`, e.g. `@repo/utils`, so use `@repo/*` instead.
 
 ## Development

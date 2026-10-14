@@ -6,6 +6,8 @@ const matchesPattern = (pattern: string, name: string): boolean => {
   return new RegExp(`^${regexSource}$`).test(name)
 }
 
+export const hasWildcard = (pattern: string): boolean => pattern.includes('*')
+
 const escapeRegex = (text: string): string =>
   text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import matchesPattern from './matches_pattern'
+import matchesPattern, { hasWildcard } from './matches_pattern'
 
 test('match an exact name when the pattern has no wildcard', () => {
   expect(matchesPattern('react', 'react')).toBe(true)
@@ -35,4 +35,12 @@ test('treat regex characters in the pattern literally', () => {
 
 test('anchor the pattern to the whole name', () => {
   expect(matchesPattern('react', 'preact')).toBe(false)
+})
+
+test('report that a pattern with * has a wildcard', () => {
+  expect(hasWildcard('@vitest/*')).toBe(true)
+})
+
+test('report that a plain name has no wildcard', () => {
+  expect(hasWildcard('vitest')).toBe(false)
 })
