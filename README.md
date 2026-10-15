@@ -39,8 +39,11 @@ npx patchup [options]
 # Update all packages interactively
 npx patchup
 
-# Only patch updates in a specific workspace and a with max version diff of patch
+# Only patch updates in a specific workspace
 npx patchup -w admin -m patch
+
+# Only update packages in the @repo/* workspaces
+npx patchup -w "@repo/*"
 
 # Use a custom test command
 npx patchup --test "npm run test:ci"
@@ -56,9 +59,6 @@ npx patchup -g "react,react-dom"
 
 # Update vitest and all @vitest/* packages together in a single commit
 npx patchup -g "vitest,@vitest/*"
-
-# Only update packages in workspaces under packages/
-npx patchup -w "packages/*"
 ```
 
 ### Wildcards
