@@ -1,6 +1,6 @@
 import type Update from '../types/update'
 import type UpdateFilter from '../types/update_filter'
-import matchesPattern from './matches_pattern'
+import { matchesAnyPattern } from './matches_pattern'
 import versionDiffValues from './version_diff_values'
 
 const filterUpdates = (
@@ -21,16 +21,13 @@ const filterUpdates = (
 
   if (packages.length) {
     filteredUpdates = filteredUpdates.filter((update) =>
-      packages.some((pattern) => matchesPattern(pattern, update.packageName)),
+      matchesAnyPattern(packages, update.packageName),
     )
   }
 
   if (excludedPackages.length) {
     filteredUpdates = filteredUpdates.filter(
-      (update) =>
-        !excludedPackages.some((pattern) =>
-          matchesPattern(pattern, update.packageName),
-        ),
+      (update) => !matchesAnyPattern(excludedPackages, update.packageName),
     )
   }
 

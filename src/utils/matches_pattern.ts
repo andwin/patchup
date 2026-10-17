@@ -6,6 +6,9 @@ const matchesPattern = (pattern: string, name: string): boolean => {
   return new RegExp(`^${regexSource}$`).test(name)
 }
 
+export const matchesAnyPattern = (patterns: string[], name: string): boolean =>
+  patterns.some((pattern) => matchesPattern(pattern, name))
+
 export const hasWildcard = (pattern: string): boolean => pattern.includes('*')
 
 const escapeRegex = (text: string): string =>

@@ -1,5 +1,5 @@
 import type Workspace from '../types/workspace'
-import matchesPattern from './matches_pattern'
+import { matchesAnyPattern } from './matches_pattern'
 
 const filterWorkspaces = (
   workspaces: Workspace[],
@@ -8,7 +8,7 @@ const filterWorkspaces = (
   if (!filter.length) return workspaces
 
   return workspaces.filter((workspace) =>
-    filter.some((pattern) => matchesPattern(pattern, workspace.name)),
+    matchesAnyPattern(filter, workspace.name),
   )
 }
 

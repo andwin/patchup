@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest'
-import matchesPattern, { hasWildcard } from './matches_pattern'
+import matchesPattern, {
+  hasWildcard,
+  matchesAnyPattern,
+} from './matches_pattern'
 
 test('match an exact name when the pattern has no wildcard', () => {
   expect(matchesPattern('react', 'react')).toBe(true)
@@ -43,4 +46,16 @@ test('report that a pattern with * has a wildcard', () => {
 
 test('report that a plain name has no wildcard', () => {
   expect(hasWildcard('vitest')).toBe(false)
+})
+
+test('match a name when any pattern in the list matches', () => {
+  expect(matchesAnyPattern(['vitest', '@types/*'], '@types/node')).toBe(true)
+})
+
+test('reject a name when no pattern in the list matches', () => {
+  expect(matchesAnyPattern(['vitest', '@types/*'], 'react')).toBe(false)
+})
+
+test('reject every name when the pattern list is empty', () => {
+  expect(matchesAnyPattern([], 'react')).toBe(false)
 })
