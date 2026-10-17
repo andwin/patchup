@@ -26,8 +26,6 @@ test('return all updates if no filter is provided', () => {
       latestVersion: '1.96.1',
     },
   ]
-  const packages = undefined
-  const maxVersionDiff = undefined
   const expected: Update[] = [
     {
       packageName: 'vitest',
@@ -52,7 +50,7 @@ test('return all updates if no filter is provided', () => {
     },
   ]
 
-  const result = filterUpdates(updates, packages, maxVersionDiff)
+  const result = filterUpdates(updates, {})
 
   expect(result).toEqual(expected)
 })
@@ -81,8 +79,6 @@ test('filter updates by packages name when packages argument is provided', () =>
       latestVersion: '1.96.1',
     },
   ]
-  const packages = ['zod', 'sass']
-  const maxVersionDiff = undefined
   const expected: Update[] = [
     {
       packageName: 'zod',
@@ -100,7 +96,7 @@ test('filter updates by packages name when packages argument is provided', () =>
     },
   ]
 
-  const result = filterUpdates(updates, packages, maxVersionDiff)
+  const result = filterUpdates(updates, { packages: ['zod', 'sass'] })
 
   expect(result).toEqual(expected)
 })
@@ -129,8 +125,6 @@ test('filters updates with version diff greater that minor when max version diff
       latestVersion: '1.96.1',
     },
   ]
-  const packages = undefined
-  const maxVersionDiff = 'minor'
   const expected: Update[] = [
     {
       packageName: 'zod',
@@ -148,7 +142,7 @@ test('filters updates with version diff greater that minor when max version diff
     },
   ]
 
-  const result = filterUpdates(updates, packages, maxVersionDiff)
+  const result = filterUpdates(updates, { maxVersionDiff: 'minor' })
 
   expect(result).toEqual(expected)
 })
@@ -177,8 +171,6 @@ test('filters updates with version diff greater that patch when max version diff
       latestVersion: '1.96.1',
     },
   ]
-  const packages = undefined
-  const maxVersionDiff = 'patch'
   const expected: Update[] = [
     {
       packageName: 'sass',
@@ -189,7 +181,7 @@ test('filters updates with version diff greater that patch when max version diff
     },
   ]
 
-  const result = filterUpdates(updates, packages, maxVersionDiff)
+  const result = filterUpdates(updates, { maxVersionDiff: 'patch' })
 
   expect(result).toEqual(expected)
 })
@@ -218,8 +210,6 @@ test('returns all updates when max version diff is set to major', () => {
       latestVersion: '1.96.1',
     },
   ]
-  const packages = undefined
-  const maxVersionDiff = 'major'
   const expected: Update[] = [
     {
       packageName: 'vitest',
@@ -244,7 +234,7 @@ test('returns all updates when max version diff is set to major', () => {
     },
   ]
 
-  const result = filterUpdates(updates, packages, maxVersionDiff)
+  const result = filterUpdates(updates, { maxVersionDiff: 'major' })
 
   expect(result).toEqual(expected)
 })
@@ -273,8 +263,6 @@ test('filter updates by both package names and max version diff', () => {
       latestVersion: '1.96.1',
     },
   ]
-  const packages = ['vitest', 'sass']
-  const maxVersionDiff = 'minor'
   const expected: Update[] = [
     {
       packageName: 'sass',
@@ -285,7 +273,10 @@ test('filter updates by both package names and max version diff', () => {
     },
   ]
 
-  const result = filterUpdates(updates, packages, maxVersionDiff)
+  const result = filterUpdates(updates, {
+    packages: ['vitest', 'sass'],
+    maxVersionDiff: 'minor',
+  })
 
   expect(result).toEqual(expected)
 })
@@ -314,8 +305,6 @@ test('filter packages by a wildcard pattern', () => {
       latestVersion: '1.96.1',
     },
   ]
-  const packages = ['react*']
-  const maxVersionDiff = undefined
   const expected: Update[] = [
     {
       packageName: 'react',
@@ -333,7 +322,7 @@ test('filter packages by a wildcard pattern', () => {
     },
   ]
 
-  const result = filterUpdates(updates, packages, maxVersionDiff)
+  const result = filterUpdates(updates, { packages: ['react*'] })
 
   expect(result).toEqual(expected)
 })
@@ -362,9 +351,6 @@ test('exclude updates by package name', () => {
       latestVersion: '1.96.1',
     },
   ]
-  const packages = undefined
-  const maxVersionDiff = undefined
-  const excludedPackages = ['zod']
   const expected: Update[] = [
     {
       packageName: 'vitest',
@@ -382,12 +368,7 @@ test('exclude updates by package name', () => {
     },
   ]
 
-  const result = filterUpdates(
-    updates,
-    packages,
-    maxVersionDiff,
-    excludedPackages,
-  )
+  const result = filterUpdates(updates, { excludedPackages: ['zod'] })
 
   expect(result).toEqual(expected)
 })
@@ -416,9 +397,6 @@ test('exclude updates by a wildcard pattern', () => {
       latestVersion: '1.96.1',
     },
   ]
-  const packages = undefined
-  const maxVersionDiff = undefined
-  const excludedPackages = ['@types/*']
   const expected: Update[] = [
     {
       packageName: 'sass',
@@ -429,12 +407,7 @@ test('exclude updates by a wildcard pattern', () => {
     },
   ]
 
-  const result = filterUpdates(
-    updates,
-    packages,
-    maxVersionDiff,
-    excludedPackages,
-  )
+  const result = filterUpdates(updates, { excludedPackages: ['@types/*'] })
 
   expect(result).toEqual(expected)
 })
@@ -463,9 +436,6 @@ test('excluded packages take precedence over the packages filter', () => {
       latestVersion: '1.96.1',
     },
   ]
-  const packages = ['react*']
-  const maxVersionDiff = undefined
-  const excludedPackages = ['react-dom']
   const expected: Update[] = [
     {
       packageName: 'react',
@@ -476,12 +446,10 @@ test('excluded packages take precedence over the packages filter', () => {
     },
   ]
 
-  const result = filterUpdates(
-    updates,
-    packages,
-    maxVersionDiff,
-    excludedPackages,
-  )
+  const result = filterUpdates(updates, {
+    packages: ['react*'],
+    excludedPackages: ['react-dom'],
+  })
 
   expect(result).toEqual(expected)
 })

@@ -1,13 +1,11 @@
 import type Update from '../types/update'
-import type { VersionDiffWithoutUnknown } from '../types/version_diff'
+import type UpdateFilter from '../types/update_filter'
 import matchesPattern from './matches_pattern'
 import versionDiffValues from './version_diff_values'
 
 const filterUpdates = (
   updates: Update[],
-  packages: string[] | undefined = [],
-  maxVersionDiff: VersionDiffWithoutUnknown | undefined,
-  excludedPackages: string[] | undefined = [],
+  { packages = [], excludedPackages = [], maxVersionDiff }: UpdateFilter,
 ): Update[] => {
   let filteredUpdates = [...updates]
 
