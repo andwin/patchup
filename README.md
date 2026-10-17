@@ -10,6 +10,7 @@ Automatically update npm packages one at a time, running tests after each update
 - Supports npm and pnpm workspaces
 - Interactive package selection
 - Filter by workspace, package name, or version diff (patch/minor/major)
+- Exclude packages you do not want to update
 - Match workspace and package names with `*` wildcards, e.g. `@lexical/*`
 - Update related packages together in a single batch
 
@@ -26,6 +27,7 @@ npx patchup [options]
 | `--help` | `-h` | Display usage guide |
 | `--workspace <name>` | `-w` | Filter by workspace name (can be used multiple times). Supports `*` as a wildcard |
 | `--package <name>` | `-p` | Filter by package name (can be used multiple times). Supports `*` as a wildcard |
+| `--exclude <name>` | `-x` | Exclude updates by package name (can be used multiple times). Supports `*` as a wildcard. Takes precedence over `--package` |
 | `--max-version-diff <diff>` | `-m` | Filter by max version diff: `patch`, `minor`, or `major` |
 | `--test <command>` | | Custom test command (default: `pnpm test`) |
 | `--pre-update <command>` | | Custom command to run before updating packages |
@@ -51,6 +53,9 @@ npx patchup --test "npm run test:ci"
 # Filter for specific packages
 npx patchup -p sass -p dayjs
 
+# Skip all @types/* packages and eslint
+npx patchup -x "@types/*" -x eslint
+
 # Apply all updates together and run the tests just once
 npx patchup -a -c
 
@@ -63,7 +68,7 @@ npx patchup -g "vitest,@vitest/*"
 
 ### Wildcards
 
-`--workspace`, `--package` and `--group` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system.
+`--workspace`, `--package`, `--exclude` and `--group` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system.
 
 A package name in one group may not be matched by a pattern in another group, e.g. `-g "react*" -g "react-dom,scheduler"` is rejected. Two patterns that match the same package cannot be detected up front. In that case the first group wins.
 

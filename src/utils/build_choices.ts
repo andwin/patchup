@@ -15,6 +15,7 @@ const buildChoices = async (
   filter: {
     packages: string[]
     maxVersionDiff: VersionDiffWithoutUnknown
+    excludedPackages: string[]
   },
 ): Promise<Choice[]> => {
   const choices = []
@@ -32,6 +33,7 @@ const buildChoices = async (
         updates,
         filter.packages,
         filter.maxVersionDiff,
+        filter.excludedPackages,
       )
     } catch (e) {
       logger.error('Error filtering updates', e)

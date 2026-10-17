@@ -7,6 +7,7 @@ const filterUpdates = (
   updates: Update[],
   packages: string[] | undefined = [],
   maxVersionDiff: VersionDiffWithoutUnknown | undefined,
+  excludedPackages: string[] | undefined = [],
 ): Update[] => {
   let filteredUpdates = [...updates]
 
@@ -23,6 +24,15 @@ const filterUpdates = (
   if (packages.length) {
     filteredUpdates = filteredUpdates.filter((update) =>
       packages.some((pattern) => matchesPattern(pattern, update.packageName)),
+    )
+  }
+
+  if (excludedPackages.length) {
+    filteredUpdates = filteredUpdates.filter(
+      (update) =>
+        !excludedPackages.some((pattern) =>
+          matchesPattern(pattern, update.packageName),
+        ),
     )
   }
 

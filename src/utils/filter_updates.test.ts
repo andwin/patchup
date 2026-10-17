@@ -337,3 +337,151 @@ test('filter packages by a wildcard pattern', () => {
 
   expect(result).toEqual(expected)
 })
+
+test('exclude updates by package name', () => {
+  const updates: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '3.2.4',
+      latestVersion: '4.0.16',
+    },
+    {
+      packageName: 'zod',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'minor',
+      currentVersion: '4.1.13',
+      latestVersion: '4.3.2',
+    },
+    {
+      packageName: 'sass',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'patch',
+      currentVersion: '1.96.0',
+      latestVersion: '1.96.1',
+    },
+  ]
+  const packages = undefined
+  const maxVersionDiff = undefined
+  const excludedPackages = ['zod']
+  const expected: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '3.2.4',
+      latestVersion: '4.0.16',
+    },
+    {
+      packageName: 'sass',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'patch',
+      currentVersion: '1.96.0',
+      latestVersion: '1.96.1',
+    },
+  ]
+
+  const result = filterUpdates(
+    updates,
+    packages,
+    maxVersionDiff,
+    excludedPackages,
+  )
+
+  expect(result).toEqual(expected)
+})
+
+test('exclude updates by a wildcard pattern', () => {
+  const updates: Update[] = [
+    {
+      packageName: '@types/node',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'minor',
+      currentVersion: '22.0.0',
+      latestVersion: '22.1.0',
+    },
+    {
+      packageName: '@types/react',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'patch',
+      currentVersion: '19.0.0',
+      latestVersion: '19.0.1',
+    },
+    {
+      packageName: 'sass',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'patch',
+      currentVersion: '1.96.0',
+      latestVersion: '1.96.1',
+    },
+  ]
+  const packages = undefined
+  const maxVersionDiff = undefined
+  const excludedPackages = ['@types/*']
+  const expected: Update[] = [
+    {
+      packageName: 'sass',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'patch',
+      currentVersion: '1.96.0',
+      latestVersion: '1.96.1',
+    },
+  ]
+
+  const result = filterUpdates(
+    updates,
+    packages,
+    maxVersionDiff,
+    excludedPackages,
+  )
+
+  expect(result).toEqual(expected)
+})
+
+test('excluded packages take precedence over the packages filter', () => {
+  const updates: Update[] = [
+    {
+      packageName: 'react',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '18.3.1',
+      latestVersion: '19.2.0',
+    },
+    {
+      packageName: 'react-dom',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '18.3.1',
+      latestVersion: '19.2.0',
+    },
+    {
+      packageName: 'sass',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'patch',
+      currentVersion: '1.96.0',
+      latestVersion: '1.96.1',
+    },
+  ]
+  const packages = ['react*']
+  const maxVersionDiff = undefined
+  const excludedPackages = ['react-dom']
+  const expected: Update[] = [
+    {
+      packageName: 'react',
+      workspace: { name: 'root', root: true },
+      versionDiff: 'major',
+      currentVersion: '18.3.1',
+      latestVersion: '19.2.0',
+    },
+  ]
+
+  const result = filterUpdates(
+    updates,
+    packages,
+    maxVersionDiff,
+    excludedPackages,
+  )
+
+  expect(result).toEqual(expected)
+})

@@ -37,6 +37,14 @@ const commandLineArgsDefinitions: OptionDefinitionWithDescription[] = [
       'Filter updates by package name. Supports * as a wildcard, e.g. "@lexical/*".',
   },
   {
+    name: 'exclude',
+    alias: 'x',
+    type: String,
+    multiple: true,
+    description:
+      'Exclude updates by package name. Supports * as a wildcard, e.g. "@types/*". Takes precedence over --package.',
+  },
+  {
     name: 'max-version-diff',
     alias: 'm',
     type: String,

@@ -25,6 +25,7 @@ const filter = {
   workspaces: commandLineArguments.workspace,
   packages: commandLineArguments.package,
   maxVersionDiff: commandLineArguments['max-version-diff'],
+  excludedPackages: commandLineArguments.exclude,
 }
 const customCommands = {
   test: commandLineArguments.test,
@@ -64,6 +65,7 @@ const run = async () => {
   logger.debug('Filtered workspaces', filteredWorkspaces)
 
   logger.debug('Packages filter', filter.packages)
+  logger.debug('Excluded packages filter', filter.excludedPackages)
   logger.debug('Max version diff filter', filter.maxVersionDiff)
   logger.debug('Groups', groups)
 
