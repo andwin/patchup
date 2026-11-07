@@ -5,6 +5,10 @@
   "bin": {
     "patchup": "./dist/index.js"
   },
+  "files": [
+    "dist",
+    "!dist/**/*.test.js"
+  ],
   "scripts": {
     "build": "rm -rf dist && tsc && chmod +x dist/index.js",
     "dev": "tsc -w",
