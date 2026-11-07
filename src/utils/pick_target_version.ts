@@ -4,18 +4,22 @@ type ParsedVersion = [number, number, number]
 
 const pickTargetVersion = (
   currentVersion: string,
+  latestVersion: string,
   versions: string[],
   maxVersionDiff: VersionDiffWithoutUnknown,
 ): string | undefined => {
   const current = parseVersion(currentVersion)
-  if (!current) return undefined
+  const latest = parseVersion(latestVersion)
+  if (!current || !latest) return undefined
 
+  // Versions above latest are published under other dist-tags, e.g. next, and are not meant to be installed
   const candidates = versions
     .map((version) => ({ version, parsed: parseVersion(version) }))
     .filter(
       (candidate): candidate is { version: string; parsed: ParsedVersion } =>
         !!candidate.parsed &&
         compareVersions(candidate.parsed, current) > 0 &&
+        compareVersions(candidate.parsed, latest) <= 0 &&
         isWithinMaxVersionDiff(current, candidate.parsed, maxVersionDiff),
     )
     .sort((a, b) => compareVersions(b.parsed, a.parsed))

@@ -188,3 +188,24 @@ test('limits how many versions lookups run at once', async () => {
 
   expect(maxActive).toBe(8)
 })
+
+test('removes updates where the only versions within the max version diff are above the latest version', async () => {
+  const updates: Update[] = [
+    {
+      packageName: 'rolled-back',
+      workspace,
+      versionDiff: 'minor',
+      currentVersion: '4.1.0',
+      targetVersion: '4.0.5',
+    },
+  ]
+  const listRolledBackVersions = async () => ['4.0.5', '4.1.0', '4.1.3']
+
+  const result = await limitUpdatesToMaxVersionDiff(
+    updates,
+    'patch',
+    listRolledBackVersions,
+  )
+
+  expect(result).toEqual([])
+})

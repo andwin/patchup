@@ -41,8 +41,10 @@ const limitUpdate = async (
   }
 
   const versions = await listVersions(update.packageName)
+  // Until it is limited, the target version is the latest version
   const targetVersion = pickTargetVersion(
     update.currentVersion,
+    update.targetVersion,
     versions,
     maxVersionDiff,
   )
