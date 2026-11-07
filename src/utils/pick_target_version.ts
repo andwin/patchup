@@ -6,7 +6,7 @@ const pickTargetVersion = (
   currentVersion: string,
   latestVersion: string,
   versions: string[],
-  target: Target,
+  target: Exclude<Target, 'latest'>,
 ): string | undefined => {
   const current = parseVersion(currentVersion)
   const latest = parseVersion(latestVersion)
@@ -43,10 +43,8 @@ const compareVersions = (a: ParsedVersion, b: ParsedVersion): number =>
 const isWithinTarget = (
   current: ParsedVersion,
   candidate: ParsedVersion,
-  target: Target,
+  target: Exclude<Target, 'latest'>,
 ): boolean => {
-  if (target === 'latest') return true
-
   const sameMajor = candidate[0] === current[0]
   if (target === 'minor') return sameMajor
 

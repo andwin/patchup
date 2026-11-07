@@ -15,12 +15,6 @@ test('picks the latest minor or patch version when target is minor', () => {
   expect(result).toBe('3.1.1')
 })
 
-test('picks the latest version when target is latest', () => {
-  const result = pickTargetVersion('3.0.1', '4.0.0', versions, 'latest')
-
-  expect(result).toBe('4.0.0')
-})
-
 test('returns undefined when there is no newer version within the target', () => {
   const result = pickTargetVersion('3.0.2', '4.0.0', versions, 'patch')
 
