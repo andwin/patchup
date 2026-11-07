@@ -78,6 +78,17 @@ Workspace names differ between package managers. With npm the name is the direct
 ## Development
 
 ```bash
+# Type check, lint and run the tests
+pnpm test
+
+# Lint, and fix what can be fixed automatically
+pnpm lint
+pnpm lint:fix
+```
+
+Husky runs lint-staged on the staged files before each commit, and `pnpm run verify` before each push.
+
+```bash
 # Bump version
 pnpm version <patch|minor|major>
 

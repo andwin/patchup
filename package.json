@@ -8,8 +8,14 @@
   "scripts": {
     "build": "rm -rf dist && tsc && chmod +x dist/index.js",
     "dev": "tsc -w",
-    "test": "tsc --noEmit && biome check . && vitest run src",
-    "prepublishOnly": "npm test && npm run build"
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test:unit": "vitest run src",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test:unit",
+    "test": "pnpm run verify",
+    "prepare": "husky || true",
+    "prepublishOnly": "pnpm test && pnpm run build"
   },
   "keywords": [
     "update",
@@ -44,6 +50,8 @@
     "@types/command-line-args": "^5.2.3",
     "@types/command-line-usage": "^5.0.4",
     "@types/node": "^26.6.5",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
     "typescript": "^7.0.2",
     "vitest": "5.0.4"
   }
