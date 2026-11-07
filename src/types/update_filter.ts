@@ -1,9 +1,9 @@
-import type { VersionDiffWithoutUnknown } from './version_diff'
+import type Target from './target'
 
 type UpdateFilter = {
   packages?: string[]
   excludedPackages?: string[]
-  maxVersionDiff?: VersionDiffWithoutUnknown
+  target?: Target
 }
 
 export default UpdateFilter

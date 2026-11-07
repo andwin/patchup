@@ -1,5 +1,5 @@
+import type Target from '../types/target'
 import type Update from '../types/update'
-import type { VersionDiffWithoutUnknown } from '../types/version_diff'
 import logger from './logger'
 import mapWithConcurrency from './map_with_concurrency'
 import pickTargetVersion from './pick_target_version'
@@ -11,17 +11,17 @@ type ListVersions = (packageName: string) => Promise<string[]>
 // Each lookup starts a package manager process, so avoid starting one per package at once
 const maxConcurrentLookups = 8
 
-const limitUpdatesToMaxVersionDiff = async (
+const limitUpdatesToTarget = async (
   updates: Update[],
-  maxVersionDiff: VersionDiffWithoutUnknown | undefined,
+  target: Target | undefined,
   listVersions: ListVersions,
 ): Promise<Update[]> => {
-  if (!maxVersionDiff) return updates
+  if (!target || target === 'latest') return updates
 
   const limitedUpdates = await mapWithConcurrency(
     updates,
     maxConcurrentLookups,
-    (update) => limitUpdate(update, maxVersionDiff, listVersions),
+    (update) => limitUpdate(update, target, listVersions),
   )
 
   return limitedUpdates.filter((update) => update !== undefined)
@@ -29,15 +29,13 @@ const limitUpdatesToMaxVersionDiff = async (
 
 const limitUpdate = async (
   update: Update,
-  maxVersionDiff: VersionDiffWithoutUnknown,
+  target: Exclude<Target, 'latest'>,
   listVersions: ListVersions,
 ): Promise<Update | undefined> => {
   if (update.versionDiff === 'unknown') return undefined
 
   // The latest version is already within the limit, so there is nothing to look up
-  if (
-    versionDiffValues[update.versionDiff] >= versionDiffValues[maxVersionDiff]
-  ) {
+  if (versionDiffValues[update.versionDiff] >= versionDiffValues[target]) {
     return update
   }
 
@@ -59,7 +57,7 @@ const limitUpdate = async (
     update.currentVersion,
     update.targetVersion,
     versions,
-    maxVersionDiff,
+    target,
   )
   if (!targetVersion) return undefined
 
@@ -70,4 +68,4 @@ const limitUpdate = async (
   }
 }
 
-export default limitUpdatesToMaxVersionDiff
+export default limitUpdatesToTarget

@@ -16,15 +16,15 @@ import parseGroups from './utils/parse_groups'
 import selectUpdates from './utils/select_updates'
 import verifyGitRepo from './utils/verify_git_repo'
 import { verifyGroups } from './utils/verify_groups'
-import { verifyMaxVersionDiff } from './utils/verify_max_version_diff'
 import verifyPristineState from './utils/verify_pristine_state'
+import { verifyTarget } from './utils/verify_target'
 
 const commandLineArguments = commandLineArgs(commandLineArgsDefinitions)
 
 const filter = {
   workspaces: commandLineArguments.workspace,
   packages: commandLineArguments.package,
-  maxVersionDiff: commandLineArguments['max-version-diff'],
+  target: commandLineArguments.target,
   excludedPackages: commandLineArguments.exclude,
 }
 const customCommands = {
@@ -49,7 +49,7 @@ const run = async () => {
 
   await verifyGitRepo()
   await verifyPristineState()
-  verifyMaxVersionDiff(filter.maxVersionDiff)
+  verifyTarget(filter.target)
   verifyGroups(groups)
   const packageManager = await detectPackageManager()
   logger.debug('Detected package manager', packageManager)
@@ -66,7 +66,7 @@ const run = async () => {
 
   logger.debug('Packages filter', filter.packages)
   logger.debug('Excluded packages filter', filter.excludedPackages)
-  logger.debug('Max version diff filter', filter.maxVersionDiff)
+  logger.debug('Target', filter.target)
   logger.debug('Groups', groups)
 
   if (!filteredWorkspaces.length) {

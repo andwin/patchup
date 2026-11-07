@@ -112,7 +112,7 @@ test('does not filter on version diff, since that is handled when the target ver
     },
   ]
 
-  const result = filterUpdates(updates, { maxVersionDiff: 'patch' })
+  const result = filterUpdates(updates, { target: 'patch' })
 
   expect(result).toEqual(updates)
 })

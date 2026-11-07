@@ -3,25 +3,25 @@ import pickTargetVersion from './pick_target_version'
 
 const versions = ['3.0.0', '3.0.1', '3.0.2', '3.1.0', '3.1.1', '4.0.0']
 
-test('picks the latest patch version when max version diff is patch', () => {
+test('picks the latest patch version when target is patch', () => {
   const result = pickTargetVersion('3.0.1', '4.0.0', versions, 'patch')
 
   expect(result).toBe('3.0.2')
 })
 
-test('picks the latest minor or patch version when max version diff is minor', () => {
+test('picks the latest minor or patch version when target is minor', () => {
   const result = pickTargetVersion('3.0.1', '4.0.0', versions, 'minor')
 
   expect(result).toBe('3.1.1')
 })
 
-test('picks the latest version when max version diff is major', () => {
-  const result = pickTargetVersion('3.0.1', '4.0.0', versions, 'major')
+test('picks the latest version when target is latest', () => {
+  const result = pickTargetVersion('3.0.1', '4.0.0', versions, 'latest')
 
   expect(result).toBe('4.0.0')
 })
 
-test('returns undefined when there is no newer version within the max version diff', () => {
+test('returns undefined when there is no newer version within the target', () => {
   const result = pickTargetVersion('3.0.2', '4.0.0', versions, 'patch')
 
   expect(result).toBeUndefined()

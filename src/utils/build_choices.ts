@@ -6,7 +6,7 @@ import type Update from '../types/update'
 import type UpdateFilter from '../types/update_filter'
 import type Workspace from '../types/workspace'
 import filterUpdates from './filter_updates'
-import limitUpdatesToMaxVersionDiff from './limit_updates_to_max_version_diff'
+import limitUpdatesToTarget from './limit_updates_to_target'
 import listPackageVersions from './list_package_versions'
 import listUpdatesForWorkspace from './list_updates_for_workspace'
 import logger from './logger'
@@ -28,9 +28,9 @@ const buildChoices = async (
     }
     let filteredUpdates: Update[]
     try {
-      filteredUpdates = await limitUpdatesToMaxVersionDiff(
+      filteredUpdates = await limitUpdatesToTarget(
         filterUpdates(updates, filter),
-        filter.maxVersionDiff,
+        filter.target,
         listVersions,
       )
     } catch (e) {

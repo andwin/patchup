@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import type Update from '../types/update'
-import limitUpdatesToMaxVersionDiff from './limit_updates_to_max_version_diff'
+import limitUpdatesToTarget from './limit_updates_to_target'
 
 const workspace = { name: 'root', root: true }
 
@@ -13,7 +13,7 @@ const versionsByPackage: Record<string, string[]> = {
 const listVersions = async (packageName: string) =>
   versionsByPackage[packageName]
 
-test('returns all updates unchanged when no max version diff is set', async () => {
+test('returns all updates unchanged when no target is set', async () => {
   const updates: Update[] = [
     {
       packageName: 'vitest',
@@ -31,11 +31,30 @@ test('returns all updates unchanged when no max version diff is set', async () =
     },
   ]
 
-  const result = await limitUpdatesToMaxVersionDiff(
-    updates,
-    undefined,
-    listVersions,
-  )
+  const result = await limitUpdatesToTarget(updates, undefined, listVersions)
+
+  expect(result).toEqual(updates)
+})
+
+test('returns all updates unchanged when target is latest', async () => {
+  const updates: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace,
+      versionDiff: 'major',
+      currentVersion: '3.0.1',
+      targetVersion: '4.0.0',
+    },
+    {
+      packageName: 'canary',
+      workspace,
+      versionDiff: 'unknown',
+      currentVersion: '1.0.0-beta.1',
+      targetVersion: '1.0.0',
+    },
+  ]
+
+  const result = await limitUpdatesToTarget(updates, 'latest', listVersions)
 
   expect(result).toEqual(updates)
 })
@@ -60,11 +79,7 @@ test('targets the latest patch version when the latest version is a minor or maj
     },
   ]
 
-  const result = await limitUpdatesToMaxVersionDiff(
-    updates,
-    'patch',
-    listVersions,
-  )
+  const result = await limitUpdatesToTarget(updates, 'patch', listVersions)
 
   expect(result).toEqual(expected)
 })
@@ -89,16 +104,12 @@ test('targets the latest minor version when the latest version is a major', asyn
     },
   ]
 
-  const result = await limitUpdatesToMaxVersionDiff(
-    updates,
-    'minor',
-    listVersions,
-  )
+  const result = await limitUpdatesToTarget(updates, 'minor', listVersions)
 
   expect(result).toEqual(expected)
 })
 
-test('removes updates without a newer version within the max version diff', async () => {
+test('removes updates without a newer version within the target', async () => {
   const updates: Update[] = [
     {
       packageName: 'zod',
@@ -109,16 +120,12 @@ test('removes updates without a newer version within the max version diff', asyn
     },
   ]
 
-  const result = await limitUpdatesToMaxVersionDiff(
-    updates,
-    'patch',
-    listVersions,
-  )
+  const result = await limitUpdatesToTarget(updates, 'patch', listVersions)
 
   expect(result).toEqual([])
 })
 
-test('keeps updates within the max version diff without listing versions', async () => {
+test('keeps updates within the target without listing versions', async () => {
   const listedPackages: string[] = []
   const recordingListVersions = async (packageName: string) => {
     listedPackages.push(packageName)
@@ -135,7 +142,7 @@ test('keeps updates within the max version diff without listing versions', async
     },
   ]
 
-  const result = await limitUpdatesToMaxVersionDiff(
+  const result = await limitUpdatesToTarget(
     updates,
     'minor',
     recordingListVersions,
@@ -145,7 +152,7 @@ test('keeps updates within the max version diff without listing versions', async
   expect(listedPackages).toEqual([])
 })
 
-test('removes updates with an unknown version diff when a max version diff is set', async () => {
+test('removes updates with an unknown version diff when a target is set', async () => {
   const updates: Update[] = [
     {
       packageName: 'canary',
@@ -156,11 +163,7 @@ test('removes updates with an unknown version diff when a max version diff is se
     },
   ]
 
-  const result = await limitUpdatesToMaxVersionDiff(
-    updates,
-    'major',
-    listVersions,
-  )
+  const result = await limitUpdatesToTarget(updates, 'patch', listVersions)
 
   expect(result).toEqual([])
 })
@@ -184,12 +187,12 @@ test('limits how many versions lookups run at once', async () => {
     targetVersion: '4.0.0',
   }))
 
-  await limitUpdatesToMaxVersionDiff(updates, 'patch', countingListVersions)
+  await limitUpdatesToTarget(updates, 'patch', countingListVersions)
 
   expect(maxActive).toBe(8)
 })
 
-test('removes updates where the only versions within the max version diff are above the latest version', async () => {
+test('removes updates where the only versions within the target are above the latest version', async () => {
   const updates: Update[] = [
     {
       packageName: 'rolled-back',
@@ -201,7 +204,7 @@ test('removes updates where the only versions within the max version diff are ab
   ]
   const listRolledBackVersions = async () => ['4.0.5', '4.1.0', '4.1.3']
 
-  const result = await limitUpdatesToMaxVersionDiff(
+  const result = await limitUpdatesToTarget(
     updates,
     'patch',
     listRolledBackVersions,
@@ -245,7 +248,7 @@ test('skips updates whose versions cannot be listed and warns about them', async
     },
   ]
 
-  const result = await limitUpdatesToMaxVersionDiff(
+  const result = await limitUpdatesToTarget(
     updates,
     'patch',
     failingListVersions,

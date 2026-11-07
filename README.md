@@ -9,7 +9,8 @@ Automatically update npm packages one at a time, running tests after each update
 - Creates a git commit for each successful update
 - Supports npm and pnpm workspaces
 - Interactive package selection
-- Filter by workspace, package name, or version diff (patch/minor/major)
+- Filter by workspace or package name
+- Update to the latest patch or minor instead of the latest version
 - Exclude packages you do not want to update
 - Match workspace and package names with `*` wildcards, e.g. `@lexical/*`
 - Update related packages together in a single batch
@@ -28,7 +29,7 @@ npx patchup [options]
 | `--workspace <name>` | `-w` | Filter by workspace name (can be used multiple times). Supports `*` as a wildcard |
 | `--package <name>` | `-p` | Filter by package name (can be used multiple times). Supports `*` as a wildcard |
 | `--exclude <name>` | `-x` | Exclude updates by package name (can be used multiple times). Supports `*` as a wildcard. Takes precedence over `--package` |
-| `--max-version-diff <diff>` | `-m` | Update to the latest version within a max version diff: `patch`, `minor`, or `major`. With `patch`, a package on 3.0.1 is updated to the latest 3.0.x even when 3.1.0 or 4.0.0 exists. With `minor`, it is updated to the latest 3.x.x |
+| `--target <target>` | `-t` | Which version to update to: `patch`, `minor`, or `latest` (default). With `patch`, a package on 3.0.1 is updated to the latest 3.0.x even when 3.1.0 or 4.0.0 exists. With `minor`, it is updated to the latest 3.x.x |
 | `--test <command>` | | Custom test command (default: `pnpm test`) |
 | `--pre-update <command>` | | Custom command to run before updating packages |
 | `--auto` | `-a` | Automatically apply all updates matching the filters |
@@ -41,8 +42,8 @@ npx patchup [options]
 # Update all packages interactively
 npx patchup
 
-# Only patch updates in a specific workspace
-npx patchup -w admin -m patch
+# Only update to the latest patch in a specific workspace
+npx patchup -w admin -t patch
 
 # Only update packages in the @repo/* workspaces
 npx patchup -w "@repo/*"

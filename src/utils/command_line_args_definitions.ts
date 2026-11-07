@@ -45,11 +45,11 @@ const commandLineArgsDefinitions: OptionDefinitionWithDescription[] = [
       'Exclude updates by package name. Supports * as a wildcard, e.g. "@types/*". Takes precedence over --package.',
   },
   {
-    name: 'max-version-diff',
-    alias: 'm',
+    name: 'target',
+    alias: 't',
     type: String,
     description:
-      'Update to the latest version within a maximum version difference: patch, minor or major. E.g. patch picks the latest patch even when a newer minor exists.',
+      'Which version to update to: patch picks the latest patch, minor the latest minor or patch, and latest the latest version (default).',
   },
   {
     name: 'test',
