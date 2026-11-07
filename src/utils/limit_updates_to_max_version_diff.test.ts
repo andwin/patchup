@@ -164,3 +164,27 @@ test('removes updates with an unknown version diff when a max version diff is se
 
   expect(result).toEqual([])
 })
+
+test('limits how many versions lookups run at once', async () => {
+  let active = 0
+  let maxActive = 0
+  const countingListVersions = async () => {
+    active++
+    maxActive = Math.max(maxActive, active)
+    await new Promise((resolve) => setTimeout(resolve, 1))
+    active--
+
+    return ['3.0.1', '3.0.2', '4.0.0']
+  }
+  const updates: Update[] = Array.from({ length: 30 }, (_, index) => ({
+    packageName: `package-${index}`,
+    workspace,
+    versionDiff: 'major',
+    currentVersion: '3.0.1',
+    targetVersion: '4.0.0',
+  }))
+
+  await limitUpdatesToMaxVersionDiff(updates, 'patch', countingListVersions)
+
+  expect(maxActive).toBe(8)
+})

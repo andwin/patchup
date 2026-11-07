@@ -1,10 +1,14 @@
 import type Update from '../types/update'
 import type { VersionDiffWithoutUnknown } from '../types/version_diff'
+import mapWithConcurrency from './map_with_concurrency'
 import pickTargetVersion from './pick_target_version'
 import semverDiff from './semver_diff'
 import versionDiffValues from './version_diff_values'
 
 type ListVersions = (packageName: string) => Promise<string[]>
+
+// Each lookup starts a package manager process, so avoid starting one per package at once
+const maxConcurrentLookups = 8
 
 const limitUpdatesToMaxVersionDiff = async (
   updates: Update[],
@@ -13,8 +17,10 @@ const limitUpdatesToMaxVersionDiff = async (
 ): Promise<Update[]> => {
   if (!maxVersionDiff) return updates
 
-  const limitedUpdates = await Promise.all(
-    updates.map((update) => limitUpdate(update, maxVersionDiff, listVersions)),
+  const limitedUpdates = await mapWithConcurrency(
+    updates,
+    maxConcurrentLookups,
+    (update) => limitUpdate(update, maxVersionDiff, listVersions),
   )
 
   return limitedUpdates.filter((update) => update !== undefined)
