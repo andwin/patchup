@@ -32,18 +32,18 @@ const listUpdatesForWorkspaceForPnpm = async (
     .map(([packageName, value]) => {
       const {
         current: currentVersion,
-        latest: latestVersion,
+        latest: targetVersion,
         isDeprecated,
       } = value
       if (isDeprecated) return undefined
 
-      const versionDiff = semverDiff(currentVersion, latestVersion)
+      const versionDiff = semverDiff(currentVersion, targetVersion)
       const update: Update = {
         packageName,
         workspace,
         versionDiff,
         currentVersion,
-        latestVersion,
+        targetVersion,
       }
       return update
     })
@@ -79,18 +79,18 @@ const listUpdatesForWorkspaceForNpm = async (
     .map(([packageName, value]) => {
       const {
         current: currentVersion,
-        latest: latestVersion,
+        latest: targetVersion,
         isDeprecated,
       } = value
       if (isDeprecated) return undefined
 
-      const versionDiff = semverDiff(currentVersion, latestVersion)
+      const versionDiff = semverDiff(currentVersion, targetVersion)
       const update: Update = {
         packageName,
         workspace,
         versionDiff: versionDiff as VersionDiff,
         currentVersion,
-        latestVersion,
+        targetVersion,
       }
       return update
     })

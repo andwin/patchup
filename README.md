@@ -28,7 +28,7 @@ npx patchup [options]
 | `--workspace <name>` | `-w` | Filter by workspace name (can be used multiple times). Supports `*` as a wildcard |
 | `--package <name>` | `-p` | Filter by package name (can be used multiple times). Supports `*` as a wildcard |
 | `--exclude <name>` | `-x` | Exclude updates by package name (can be used multiple times). Supports `*` as a wildcard. Takes precedence over `--package` |
-| `--max-version-diff <diff>` | `-m` | Filter by max version diff: `patch`, `minor`, or `major` |
+| `--max-version-diff <diff>` | `-m` | Update to the latest version within a max version diff: `patch`, `minor`, or `major`. With `patch`, a package on 3.0.1 is updated to the latest 3.0.x even when 3.1.0 or 4.0.0 exists. With `minor`, it is updated to the latest 3.x.x |
 | `--test <command>` | | Custom test command (default: `pnpm test`) |
 | `--pre-update <command>` | | Custom command to run before updating packages |
 | `--auto` | `-a` | Automatically apply all updates matching the filters |

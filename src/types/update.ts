@@ -6,7 +6,7 @@ type Update = {
   workspace: Workspace
   versionDiff: VersionDiff
   currentVersion: string
-  latestVersion: string
+  targetVersion: string
 }
 
 export default Update

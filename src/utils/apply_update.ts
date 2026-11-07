@@ -11,7 +11,7 @@ const applyUpdateForPnpm = async (update: Update): Promise<void> => {
     args.push('--filter', update.workspace.name)
   }
 
-  args.push('add', `${update.packageName}@${update.latestVersion}`, '-E')
+  args.push('add', `${update.packageName}@${update.targetVersion}`, '-E')
 
   await execa('pnpm', args)
 }
@@ -24,7 +24,7 @@ const applyUpdateForNpm = async (update: Update): Promise<void> => {
 
   args.push(
     'install',
-    `${update.packageName}@${update.latestVersion}`,
+    `${update.packageName}@${update.targetVersion}`,
     '--save-exact',
   )
 

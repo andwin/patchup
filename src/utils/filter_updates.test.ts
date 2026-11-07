@@ -9,21 +9,21 @@ test('return all updates if no filter is provided', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
+      targetVersion: '4.0.16',
     },
     {
       packageName: 'zod',
       workspace: { name: 'root', root: true },
       versionDiff: 'minor',
       currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
+      targetVersion: '4.3.2',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
   const expected: Update[] = [
@@ -32,21 +32,21 @@ test('return all updates if no filter is provided', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
+      targetVersion: '4.0.16',
     },
     {
       packageName: 'zod',
       workspace: { name: 'root', root: true },
       versionDiff: 'minor',
       currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
+      targetVersion: '4.3.2',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
 
@@ -62,21 +62,21 @@ test('filter updates by packages name when packages argument is provided', () =>
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
+      targetVersion: '4.0.16',
     },
     {
       packageName: 'zod',
       workspace: { name: 'root', root: true },
       versionDiff: 'minor',
       currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
+      targetVersion: '4.3.2',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
   const expected: Update[] = [
@@ -85,14 +85,14 @@ test('filter updates by packages name when packages argument is provided', () =>
       workspace: { name: 'root', root: true },
       versionDiff: 'minor',
       currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
+      targetVersion: '4.3.2',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
 
@@ -101,184 +101,20 @@ test('filter updates by packages name when packages argument is provided', () =>
   expect(result).toEqual(expected)
 })
 
-test('filters updates with version diff greater that minor when max version diff is set to minor', () => {
+test('does not filter on version diff, since that is handled when the target version is picked', () => {
   const updates: Update[] = [
     {
       packageName: 'vitest',
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
-    },
-    {
-      packageName: 'zod',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'minor',
-      currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
-    },
-    {
-      packageName: 'sass',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'patch',
-      currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
-    },
-  ]
-  const expected: Update[] = [
-    {
-      packageName: 'zod',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'minor',
-      currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
-    },
-    {
-      packageName: 'sass',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'patch',
-      currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
-    },
-  ]
-
-  const result = filterUpdates(updates, { maxVersionDiff: 'minor' })
-
-  expect(result).toEqual(expected)
-})
-
-test('filters updates with version diff greater that patch when max version diff is set to patch', () => {
-  const updates: Update[] = [
-    {
-      packageName: 'vitest',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'major',
-      currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
-    },
-    {
-      packageName: 'zod',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'minor',
-      currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
-    },
-    {
-      packageName: 'sass',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'patch',
-      currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
-    },
-  ]
-  const expected: Update[] = [
-    {
-      packageName: 'sass',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'patch',
-      currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '4.0.16',
     },
   ]
 
   const result = filterUpdates(updates, { maxVersionDiff: 'patch' })
 
-  expect(result).toEqual(expected)
-})
-
-test('returns all updates when max version diff is set to major', () => {
-  const updates: Update[] = [
-    {
-      packageName: 'vitest',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'major',
-      currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
-    },
-    {
-      packageName: 'zod',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'minor',
-      currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
-    },
-    {
-      packageName: 'sass',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'patch',
-      currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
-    },
-  ]
-  const expected: Update[] = [
-    {
-      packageName: 'vitest',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'major',
-      currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
-    },
-    {
-      packageName: 'zod',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'minor',
-      currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
-    },
-    {
-      packageName: 'sass',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'patch',
-      currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
-    },
-  ]
-
-  const result = filterUpdates(updates, { maxVersionDiff: 'major' })
-
-  expect(result).toEqual(expected)
-})
-
-test('filter updates by both package names and max version diff', () => {
-  const updates: Update[] = [
-    {
-      packageName: 'vitest',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'major',
-      currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
-    },
-    {
-      packageName: 'zod',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'minor',
-      currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
-    },
-    {
-      packageName: 'sass',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'patch',
-      currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
-    },
-  ]
-  const expected: Update[] = [
-    {
-      packageName: 'sass',
-      workspace: { name: 'root', root: true },
-      versionDiff: 'patch',
-      currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
-    },
-  ]
-
-  const result = filterUpdates(updates, {
-    packages: ['vitest', 'sass'],
-    maxVersionDiff: 'minor',
-  })
-
-  expect(result).toEqual(expected)
+  expect(result).toEqual(updates)
 })
 
 test('filter packages by a wildcard pattern', () => {
@@ -288,21 +124,21 @@ test('filter packages by a wildcard pattern', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '18.3.1',
-      latestVersion: '19.2.0',
+      targetVersion: '19.2.0',
     },
     {
       packageName: 'react-dom',
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '18.3.1',
-      latestVersion: '19.2.0',
+      targetVersion: '19.2.0',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
   const expected: Update[] = [
@@ -311,14 +147,14 @@ test('filter packages by a wildcard pattern', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '18.3.1',
-      latestVersion: '19.2.0',
+      targetVersion: '19.2.0',
     },
     {
       packageName: 'react-dom',
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '18.3.1',
-      latestVersion: '19.2.0',
+      targetVersion: '19.2.0',
     },
   ]
 
@@ -334,21 +170,21 @@ test('exclude updates by package name', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
+      targetVersion: '4.0.16',
     },
     {
       packageName: 'zod',
       workspace: { name: 'root', root: true },
       versionDiff: 'minor',
       currentVersion: '4.1.13',
-      latestVersion: '4.3.2',
+      targetVersion: '4.3.2',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
   const expected: Update[] = [
@@ -357,14 +193,14 @@ test('exclude updates by package name', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '3.2.4',
-      latestVersion: '4.0.16',
+      targetVersion: '4.0.16',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
 
@@ -380,21 +216,21 @@ test('exclude updates by a wildcard pattern', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'minor',
       currentVersion: '22.0.0',
-      latestVersion: '22.1.0',
+      targetVersion: '22.1.0',
     },
     {
       packageName: '@types/react',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '19.0.0',
-      latestVersion: '19.0.1',
+      targetVersion: '19.0.1',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
   const expected: Update[] = [
@@ -403,7 +239,7 @@ test('exclude updates by a wildcard pattern', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
 
@@ -419,21 +255,21 @@ test('excluded packages take precedence over the packages filter', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '18.3.1',
-      latestVersion: '19.2.0',
+      targetVersion: '19.2.0',
     },
     {
       packageName: 'react-dom',
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '18.3.1',
-      latestVersion: '19.2.0',
+      targetVersion: '19.2.0',
     },
     {
       packageName: 'sass',
       workspace: { name: 'root', root: true },
       versionDiff: 'patch',
       currentVersion: '1.96.0',
-      latestVersion: '1.96.1',
+      targetVersion: '1.96.1',
     },
   ]
   const expected: Update[] = [
@@ -442,7 +278,7 @@ test('excluded packages take precedence over the packages filter', () => {
       workspace: { name: 'root', root: true },
       versionDiff: 'major',
       currentVersion: '18.3.1',
-      latestVersion: '19.2.0',
+      targetVersion: '19.2.0',
     },
   ]
 

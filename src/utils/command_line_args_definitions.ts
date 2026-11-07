@@ -48,7 +48,8 @@ const commandLineArgsDefinitions: OptionDefinitionWithDescription[] = [
     name: 'max-version-diff',
     alias: 'm',
     type: String,
-    description: 'Filter updates by maximum version difference.',
+    description:
+      'Update to the latest version within a maximum version difference: patch, minor or major. E.g. patch picks the latest patch even when a newer minor exists.',
   },
   {
     name: 'test',

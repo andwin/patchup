@@ -7,7 +7,7 @@ const reactInWww: Update = {
   workspace: { name: 'www', root: false },
   versionDiff: 'major',
   currentVersion: '18.3.1',
-  latestVersion: '19.2.0',
+  targetVersion: '19.2.0',
 }
 
 const reactDomInWww: Update = {
@@ -15,7 +15,7 @@ const reactDomInWww: Update = {
   workspace: { name: 'www', root: false },
   versionDiff: 'major',
   currentVersion: '18.3.1',
-  latestVersion: '19.2.0',
+  targetVersion: '19.2.0',
 }
 
 const sassInWww: Update = {
@@ -23,7 +23,7 @@ const sassInWww: Update = {
   workspace: { name: 'www', root: false },
   versionDiff: 'patch',
   currentVersion: '1.96.0',
-  latestVersion: '1.96.1',
+  targetVersion: '1.96.1',
 }
 
 const vitestInWww: Update = {
@@ -31,7 +31,7 @@ const vitestInWww: Update = {
   workspace: { name: 'www', root: false },
   versionDiff: 'major',
   currentVersion: '3.2.4',
-  latestVersion: '4.0.16',
+  targetVersion: '4.0.16',
 }
 
 const vitestUiInWww: Update = {
@@ -39,7 +39,7 @@ const vitestUiInWww: Update = {
   workspace: { name: 'www', root: false },
   versionDiff: 'major',
   currentVersion: '3.2.4',
-  latestVersion: '4.0.16',
+  targetVersion: '4.0.16',
 }
 
 const reactInAdmin: Update = {
@@ -47,7 +47,7 @@ const reactInAdmin: Update = {
   workspace: { name: 'admin', root: false },
   versionDiff: 'major',
   currentVersion: '18.3.1',
-  latestVersion: '19.2.0',
+  targetVersion: '19.2.0',
 }
 
 const reactDomInAdmin: Update = {
@@ -55,7 +55,7 @@ const reactDomInAdmin: Update = {
   workspace: { name: 'admin', root: false },
   versionDiff: 'major',
   currentVersion: '18.3.1',
-  latestVersion: '19.2.0',
+  targetVersion: '19.2.0',
 }
 
 test('put every update in its own batch when no groups are provided', () => {

@@ -1,0 +1,166 @@
+import { expect, test } from 'vitest'
+import type Update from '../types/update'
+import limitUpdatesToMaxVersionDiff from './limit_updates_to_max_version_diff'
+
+const workspace = { name: 'root', root: true }
+
+const versionsByPackage: Record<string, string[]> = {
+  vitest: ['3.0.1', '3.0.2', '3.1.0', '4.0.0'],
+  zod: ['4.1.13', '4.3.2'],
+  sass: ['1.96.0', '1.96.1'],
+}
+
+const listVersions = async (packageName: string) =>
+  versionsByPackage[packageName]
+
+test('returns all updates unchanged when no max version diff is set', async () => {
+  const updates: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace,
+      versionDiff: 'major',
+      currentVersion: '3.0.1',
+      targetVersion: '4.0.0',
+    },
+    {
+      packageName: 'canary',
+      workspace,
+      versionDiff: 'unknown',
+      currentVersion: '1.0.0-beta.1',
+      targetVersion: '1.0.0',
+    },
+  ]
+
+  const result = await limitUpdatesToMaxVersionDiff(
+    updates,
+    undefined,
+    listVersions,
+  )
+
+  expect(result).toEqual(updates)
+})
+
+test('targets the latest patch version when the latest version is a minor or major', async () => {
+  const updates: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace,
+      versionDiff: 'major',
+      currentVersion: '3.0.1',
+      targetVersion: '4.0.0',
+    },
+  ]
+  const expected: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace,
+      versionDiff: 'patch',
+      currentVersion: '3.0.1',
+      targetVersion: '3.0.2',
+    },
+  ]
+
+  const result = await limitUpdatesToMaxVersionDiff(
+    updates,
+    'patch',
+    listVersions,
+  )
+
+  expect(result).toEqual(expected)
+})
+
+test('targets the latest minor version when the latest version is a major', async () => {
+  const updates: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace,
+      versionDiff: 'major',
+      currentVersion: '3.0.1',
+      targetVersion: '4.0.0',
+    },
+  ]
+  const expected: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace,
+      versionDiff: 'minor',
+      currentVersion: '3.0.1',
+      targetVersion: '3.1.0',
+    },
+  ]
+
+  const result = await limitUpdatesToMaxVersionDiff(
+    updates,
+    'minor',
+    listVersions,
+  )
+
+  expect(result).toEqual(expected)
+})
+
+test('removes updates without a newer version within the max version diff', async () => {
+  const updates: Update[] = [
+    {
+      packageName: 'zod',
+      workspace,
+      versionDiff: 'minor',
+      currentVersion: '4.1.13',
+      targetVersion: '4.3.2',
+    },
+  ]
+
+  const result = await limitUpdatesToMaxVersionDiff(
+    updates,
+    'patch',
+    listVersions,
+  )
+
+  expect(result).toEqual([])
+})
+
+test('keeps updates within the max version diff without listing versions', async () => {
+  const listedPackages: string[] = []
+  const recordingListVersions = async (packageName: string) => {
+    listedPackages.push(packageName)
+
+    return versionsByPackage[packageName]
+  }
+  const updates: Update[] = [
+    {
+      packageName: 'sass',
+      workspace,
+      versionDiff: 'patch',
+      currentVersion: '1.96.0',
+      targetVersion: '1.96.1',
+    },
+  ]
+
+  const result = await limitUpdatesToMaxVersionDiff(
+    updates,
+    'minor',
+    recordingListVersions,
+  )
+
+  expect(result).toEqual(updates)
+  expect(listedPackages).toEqual([])
+})
+
+test('removes updates with an unknown version diff when a max version diff is set', async () => {
+  const updates: Update[] = [
+    {
+      packageName: 'canary',
+      workspace,
+      versionDiff: 'unknown',
+      currentVersion: '1.0.0-beta.1',
+      targetVersion: '1.0.0',
+    },
+  ]
+
+  const result = await limitUpdatesToMaxVersionDiff(
+    updates,
+    'major',
+    listVersions,
+  )
+
+  expect(result).toEqual([])
+})

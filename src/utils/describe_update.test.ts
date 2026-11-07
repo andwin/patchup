@@ -8,7 +8,7 @@ test('describe an update with package name, versions and workspace', () => {
     workspace: { name: 'kurser', root: false },
     versionDiff: 'patch',
     currentVersion: '15.0.0',
-    latestVersion: '15.0.1',
+    targetVersion: '15.0.1',
   }
 
   expect(describeUpdate(update)).toBe('next 15.0.0 => 15.0.1 in kurser')
@@ -20,7 +20,7 @@ test('leave out the workspace when the root workspace has no name', () => {
     workspace: { name: '', root: true },
     versionDiff: 'patch',
     currentVersion: '15.0.0',
-    latestVersion: '15.0.1',
+    targetVersion: '15.0.1',
   }
 
   expect(describeUpdate(update)).toBe('next 15.0.0 => 15.0.1')
