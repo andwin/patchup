@@ -1,5 +1,6 @@
 import type Update from '../types/update'
 import type { VersionDiffWithoutUnknown } from '../types/version_diff'
+import logger from './logger'
 import mapWithConcurrency from './map_with_concurrency'
 import pickTargetVersion from './pick_target_version'
 import semverDiff from './semver_diff'
@@ -40,7 +41,19 @@ const limitUpdate = async (
     return update
   }
 
-  const versions = await listVersions(update.packageName)
+  let versions: string[]
+  try {
+    versions = await listVersions(update.packageName)
+  } catch (e) {
+    // One package that cannot be looked up, e.g. a private one, should not stop the other updates
+    logger.warn(
+      `Skipping ${update.packageName}, could not list its versions:`,
+      (e as Error).message,
+    )
+
+    return undefined
+  }
+
   // Until it is limited, the target version is the latest version
   const targetVersion = pickTargetVersion(
     update.currentVersion,

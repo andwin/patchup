@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import type Update from '../types/update'
 import limitUpdatesToMaxVersionDiff from './limit_updates_to_max_version_diff'
 
@@ -208,4 +208,54 @@ test('removes updates where the only versions within the max version diff are ab
   )
 
   expect(result).toEqual([])
+})
+
+test('skips updates whose versions cannot be listed and warns about them', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const failingListVersions = async (packageName: string) => {
+    if (packageName === 'private-package') {
+      throw new Error('E404 Not Found')
+    }
+
+    return versionsByPackage[packageName]
+  }
+  const updates: Update[] = [
+    {
+      packageName: 'private-package',
+      workspace,
+      versionDiff: 'major',
+      currentVersion: '1.0.0',
+      targetVersion: '2.0.0',
+    },
+    {
+      packageName: 'vitest',
+      workspace,
+      versionDiff: 'major',
+      currentVersion: '3.0.1',
+      targetVersion: '4.0.0',
+    },
+  ]
+  const expected: Update[] = [
+    {
+      packageName: 'vitest',
+      workspace,
+      versionDiff: 'patch',
+      currentVersion: '3.0.1',
+      targetVersion: '3.0.2',
+    },
+  ]
+
+  const result = await limitUpdatesToMaxVersionDiff(
+    updates,
+    'patch',
+    failingListVersions,
+  )
+
+  expect(result).toEqual(expected)
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringContaining('private-package'),
+    'E404 Not Found',
+  )
+
+  warn.mockRestore()
 })
