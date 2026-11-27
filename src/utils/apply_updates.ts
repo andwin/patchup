@@ -1,4 +1,5 @@
 import type CommandError from '../types/command_error'
+import type CustomCommands from '../types/custom_commands'
 import type PackageManager from '../types/package_manager'
 import type Update from '../types/update'
 import applyUpdate from './apply_update'
@@ -9,12 +10,7 @@ import * as fileLogger from './file_logger'
 import logger from './logger'
 import rollbackUpdate from './rollback_update'
 import runCommand from './run_command'
-import runTests from './run_tests'
-
-type CustomCommands = {
-  preUpdate?: string
-  test?: string
-}
+import runTestCommand from './run_test_command'
 
 const applyUpdates = async (
   packageManager: PackageManager,
@@ -50,13 +46,7 @@ const applyBatch = async (
       await applyUpdate(packageManager, update)
     }
 
-    if (customCommands.test) {
-      logger.info('🧪 Running custom test command')
-      await runCommand(customCommands.test)
-    } else {
-      logger.info('🧪 Running tests')
-      await runTests(packageManager)
-    }
+    await runTestCommand(packageManager, customCommands.test)
 
     await commitUpdates(batch)
   } catch (e) {

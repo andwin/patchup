@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
 import commandLineArgs from 'command-line-args'
+import type PackageManager from './types/package_manager'
 import applyUpdates from './utils/apply_updates'
+import auditFix from './utils/audit_fix'
 import buildChoices from './utils/build_choices'
 import commandLineArgsDefinitions from './utils/command_line_args_definitions'
 import detectPackageManager from './utils/detect_package_manager'
@@ -14,6 +16,7 @@ import { enableDebug, logger } from './utils/logger'
 import packageVersion from './utils/package_version'
 import parseGroups from './utils/parse_groups'
 import selectUpdates from './utils/select_updates'
+import { verifyAuditFix } from './utils/verify_audit_fix'
 import verifyGitRepo from './utils/verify_git_repo'
 import { verifyGroups } from './utils/verify_groups'
 import verifyPristineState from './utils/verify_pristine_state'
@@ -32,6 +35,9 @@ const customCommands = {
   preUpdate: commandLineArguments['pre-update'],
 }
 const groups = parseGroups(commandLineArguments.group)
+const auditFixOnly: boolean = commandLineArguments['audit-fix-only']
+const auditFixEnabled: boolean =
+  commandLineArguments['audit-fix'] || auditFixOnly
 
 const run = async () => {
   if (commandLineArguments.help) {
@@ -53,11 +59,22 @@ const run = async () => {
   verifyGroups(groups)
   const packageManager = await detectPackageManager()
   logger.debug('Detected package manager', packageManager)
+  verifyAuditFix(packageManager, auditFixEnabled)
 
   await fileLogger.clear()
 
   await installPackagesBeforeUpdate(packageManager)
 
+  if (!auditFixOnly) {
+    await updatePackages(packageManager)
+  }
+
+  if (auditFixEnabled) {
+    await auditFix(customCommands)
+  }
+}
+
+const updatePackages = async (packageManager: PackageManager) => {
   const workspaces = await listWorkspaces(packageManager)
   logger.debug('Workspaces', workspaces)
   logger.debug('Workspace filter', filter.workspaces)
@@ -79,13 +96,15 @@ const run = async () => {
 
   if (!choices.length) {
     logger.error('No updates available')
-    process.exit(0)
+
+    return
   }
 
   const updatesToApply = await selectUpdates(commandLineArguments, choices)
   if (!updatesToApply.length) {
     logger.error('No updates selected')
-    process.exit(0)
+
+    return
   }
 
   logger.debug(

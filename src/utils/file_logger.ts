@@ -12,7 +12,11 @@ export const clear = async () => {
 export const log = async (updates: Update[], error: CommandError) => {
   const packages = updates.map(describeUpdate).join(', ')
 
-  let logMessage = `❌ Updating ${packages} failed`
+  await logFailure(`Updating ${packages}`, error)
+}
+
+export const logFailure = async (action: string, error: CommandError) => {
+  let logMessage = `❌ ${action} failed`
   logMessage += `\n\n${error.message}`
   if (error.stderr) {
     logMessage += `\n\n${error.stderr}`

@@ -14,6 +14,7 @@ Automatically update npm packages one at a time, running tests after each update
 - Exclude packages you do not want to update
 - Match workspace and package names with `*` wildcards, e.g. `@lexical/*`
 - Update related packages together in a single batch
+- Fix vulnerabilities with `pnpm audit --fix` and clean out old overrides
 
 ## Usage
 
@@ -35,6 +36,8 @@ npx patchup [options]
 | `--auto` | `-a` | Automatically apply all updates matching the filters |
 | `--combine` | `-c` | Apply all updates together, run the tests once, and commit as a single commit |
 | `--group <packages>` | `-g` | Comma separated packages to update together (can be used multiple times). Supports `*` as a wildcard. Ignored when `--combine` is used |
+| `--audit-fix` | | After updating packages, remove **all** existing overrides from `pnpm-workspace.yaml` and fix vulnerabilities with `pnpm audit --fix`. See [Fixing vulnerabilities](#fixing-vulnerabilities). pnpm only |
+| `--audit-fix-only` | | Like `--audit-fix`, but skip the package updates. `--workspace`, `--package`, `--exclude`, `--target`, `--auto`, `--combine` and `--group` are ignored. pnpm only |
 
 ### Examples
 
@@ -65,7 +68,25 @@ npx patchup -g "react,react-dom"
 
 # Update vitest and all @vitest/* packages together in a single commit
 npx patchup -g "vitest,@vitest/*"
+
+# Update all packages, then fix vulnerabilities
+npx patchup -a --audit-fix
+
+# Only fix vulnerabilities
+npx patchup --audit-fix-only
 ```
+
+### Fixing vulnerabilities
+
+Overrides added by `pnpm audit --fix` pile up over time, since pnpm never removes the ones that are no longer needed. `--audit-fix` starts over instead:
+
+1. **All** existing `overrides` in `pnpm-workspace.yaml` are removed, along with the `minimumReleaseAgeExclude` entries that have a version, e.g. `rollup@4.59.0`. Entries without a version, e.g. `webpack`, are kept
+2. `pnpm audit --fix update` updates the lockfile to non-vulnerable versions where possible
+3. `pnpm audit --fix override` adds overrides for the vulnerabilities that remain
+4. The tests are run, just like for package updates
+5. If the tests pass, the changes are committed with the number of vulnerabilities before and after, and the new overrides. If they fail, everything is rolled back
+
+Do not use `--audit-fix` if you have overrides you added by hand, since they are removed too.
 
 ### Wildcards
 

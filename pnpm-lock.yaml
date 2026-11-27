@@ -23,6 +23,9 @@ importers:
       execa:
         specifier: ^10.1.1
         version: 10.1.1
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
     devDependencies:
       '@biomejs/biome':
         specifier: 2.5.15
@@ -1766,7 +1769,6 @@ snapshots:
 
   wordwrapjs@5.1.1: {}
 
-  yaml@2.9.1:
-    optional: true
+  yaml@2.9.1: {}
 
   yoctocolors@2.2.0: {}

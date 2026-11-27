@@ -84,6 +84,20 @@ const commandLineArgsDefinitions: OptionDefinitionWithDescription[] = [
     description:
       'Comma separated packages to update together in a single batch when selected for the same workspace. Supports * as a wildcard, e.g. "vitest,@vitest/*". Ignored when --combine is used, since that already applies every update as one batch.',
   },
+  {
+    name: 'audit-fix',
+    type: Boolean,
+    defaultValue: false,
+    description:
+      'After updating packages, remove all existing overrides and versioned minimumReleaseAgeExclude entries from pnpm-workspace.yaml, fix vulnerabilities with pnpm audit --fix, run the tests and commit. pnpm only.',
+  },
+  {
+    name: 'audit-fix-only',
+    type: Boolean,
+    defaultValue: false,
+    description:
+      'Like --audit-fix, but skip the package updates. The package filters are ignored.',
+  },
 ]
 
 export default commandLineArgsDefinitions
