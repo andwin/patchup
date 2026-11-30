@@ -5,7 +5,6 @@ import type CustomCommands from '../types/custom_commands'
 import commitAuditFix from './commit_audit_fix'
 import * as fileLogger from './file_logger'
 import formatVulnerabilityCounts from './format_vulnerability_counts'
-import installPackages from './install_packages'
 import logger from './logger'
 import removeAuditFixEntriesFromWorkspaceFile from './remove_audit_fix_entries'
 import rollbackUpdate from './rollback_update'
@@ -27,14 +26,14 @@ const auditFix = async (customCommands: CustomCommands): Promise<void> => {
 
     logger.info('Removing old overrides')
     await removeAuditFixEntriesFromWorkspaceFile()
-    await installPackages('pnpm')
+    await installAndUpdateLockfile()
 
     logger.info('Running pnpm audit --fix update')
     await fixWithUpdate()
 
     logger.info('Running pnpm audit --fix override')
     await fixWithOverride()
-    await installPackages('pnpm')
+    await installAndUpdateLockfile()
 
     if (!(await hasChanges())) {
       logger.info('✅ No changes needed to fix vulnerabilities')
@@ -57,6 +56,11 @@ const auditFix = async (customCommands: CustomCommands): Promise<void> => {
     logger.info('Rolling back the vulnerability fixes')
     await rollbackUpdate('pnpm')
   }
+}
+
+// pnpm freezes the lockfile in CI, but it has to change along with the overrides
+const installAndUpdateLockfile = async () => {
+  await execa('pnpm', ['install', '--no-frozen-lockfile'])
 }
 
 // pnpm audit --fix update exits non-zero when vulnerabilities remain, which the override step takes care of
