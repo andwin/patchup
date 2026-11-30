@@ -54,6 +54,7 @@ const run = async () => {
   logger.debug('Debug mode enabled')
 
   await verifyGitRepo()
+  await fileLogger.ignoreLogFile()
   await verifyPristineState()
   verifyTarget(filter.target)
   verifyGroups(groups)

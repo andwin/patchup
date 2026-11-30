@@ -88,6 +88,23 @@ Overrides added by `pnpm audit --fix` pile up over time, since pnpm never remove
 
 Do not use `--audit-fix` if you have overrides you added by hand, since they are removed too.
 
+### Log file
+
+When an update or fixing vulnerabilities fails, the error and the command output are written to `patchup.log` in the directory where `patchup` is run. The log from the previous run is removed when a new run starts.
+
+`patchup` adds `patchup.log` to `.git/info/exclude`, unless it is already listed there. It works like `.gitignore`, but is local to your clone and never committed. That way the log survives rollbacks, is not committed with the updates and does not make the repository count as changed. The entry stays after `patchup` has finished.
+
+In CI the log is lost with the runner, so save it as an artifact to be able to read it:
+
+```yaml
+- uses: actions/upload-artifact@v4
+  if: always()
+  with:
+    name: patchup-log
+    path: patchup.log
+    if-no-files-found: ignore
+```
+
 ### Wildcards
 
 `--workspace`, `--package`, `--exclude` and `--group` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system.
