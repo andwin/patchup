@@ -3,6 +3,7 @@ import type AuditReport from '../types/audit_report'
 import type CommandError from '../types/command_error'
 import type CustomCommands from '../types/custom_commands'
 import commitAuditFix from './commit_audit_fix'
+import { describeRemaining, describeUnchanged } from './describe_audit_result'
 import * as fileLogger from './file_logger'
 import fixWithUpdate from './fix_with_update'
 import formatVulnerabilityCounts from './format_vulnerability_counts'
@@ -37,7 +38,9 @@ const auditFix = async (customCommands: CustomCommands): Promise<void> => {
     await installAndUpdateLockfile()
 
     if (!(await hasChanges())) {
-      logger.info('✅ No changes needed to fix vulnerabilities')
+      for (const line of describeUnchanged(before)) {
+        logger.info(line)
+      }
 
       return
     }
@@ -92,17 +95,8 @@ const printSummary = (before: AuditReport, after: AuditReport) => {
     `Vulnerabilities after:  ${formatVulnerabilityCounts(after.metadata.vulnerabilities)}`,
   )
 
-  const remaining = new Set(
-    Object.values(after.advisories).map(
-      ({ module_name, severity, title }) =>
-        `${module_name} (${severity}): ${title}`,
-    ),
-  )
-  if (!remaining.size) return
-
-  logger.info('Remaining:')
-  for (const line of remaining) {
-    logger.info(`  ${line}`)
+  for (const line of describeRemaining(after)) {
+    logger.info(line)
   }
 }
 
