@@ -45,3 +45,12 @@ export const logFailure = async (action: string, error: CommandError) => {
 
   await fs.appendFile(logfile, logMessage)
 }
+
+export const logOutput = async (
+  title: string,
+  { stdout, stderr }: { stdout: string; stderr: string },
+) => {
+  const sections = [title, stderr, stdout].filter(Boolean)
+
+  await fs.appendFile(logfile, `${sections.join('\n\n')}\n\n`)
+}

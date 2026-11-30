@@ -90,7 +90,7 @@ Do not use `--audit-fix` if you have overrides you added by hand, since they are
 
 ### Log file
 
-When an update or fixing vulnerabilities fails, the error and the command output are written to `patchup.log` in the directory where `patchup` is run. The log from the previous run is removed when a new run starts.
+When an update or fixing vulnerabilities fails, the error and the command output are written to `patchup.log` in the directory where `patchup` is run. The output is also written there when `pnpm audit --fix update` exits with a non-zero code. That happens when vulnerabilities remain, but also on other errors, so `patchup` carries on in both cases. The log from the previous run is removed when a new run starts.
 
 `patchup` adds `patchup.log` to `.git/info/exclude`, unless it is already listed there. It works like `.gitignore`, but is local to your clone and never committed. That way the log survives rollbacks, is not committed with the updates and does not make the repository count as changed. The entry stays after `patchup` has finished.
 
