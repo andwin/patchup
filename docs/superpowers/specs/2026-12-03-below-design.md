@@ -50,6 +50,7 @@ npx patchup -b react@7 -b "@lexical/*@0.22" -b "@scope/name@3"
 - Combined with `--target patch` or `--target minor`, a version has to satisfy both limits
 - If several `--below` patterns match the same package, the lowest limit wins
 - If the version list cannot be looked up, the package is skipped with a warning, as today
+- A pre-release is compared to the limit by its numbers, so `7.0.0-rc.1` is not below `7`. A pre-release update that is below the limit is left untouched. A package on a pre-release whose latest version is not below the limit is left out, since a version can only be picked between two plain versions
 - The limit only affects which version is chosen. `--package`, `--exclude`, `--group`, `--combine` and `--auto` work as before
 - Ignored with `--audit-fix-only`, like the other package filters. `--audit-fix` is not affected by the limit
 
@@ -60,6 +61,9 @@ Checked at startup, next to `verifyTarget` and `verifyGroups`, with an error mes
 - Missing `@<version>`, or an empty package name
 - A version that is not one to three dot separated numbers, e.g. `react@^7`, `react@7.x` or `react@latest`
 - The exact same package name or pattern given twice
+- The flag without a value, also when another `--below` has one
+- A package part with a comma, a space or a second `@`, e.g. `react@7,react-dom@7`
+- A version of 0, e.g. `react@0`, since no version is below it
 
 ## Approaches
 
