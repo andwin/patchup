@@ -401,3 +401,50 @@ test('skips a package with a limit when its versions cannot be listed', async ()
 
   expect(result).toEqual([])
 })
+
+test('keeps a pre-release update that is below the limit', async () => {
+  const listVersionsSpy = vi.fn(listVersions)
+  const update = reactUpdate('1.0.0-beta.2', '1.0.0-beta.3', 'unknown')
+
+  const result = await limitUpdatesToTarget(
+    [update],
+    undefined,
+    listVersionsSpy,
+    reactLimit,
+  )
+
+  expect(result).toEqual([update])
+  expect(listVersionsSpy).not.toHaveBeenCalled()
+})
+
+test('removes a pre-release update of the limit version', async () => {
+  const result = await limitUpdatesToTarget(
+    [reactUpdate('6.0.0', '7.0.0-rc.1', 'unknown')],
+    undefined,
+    listVersions,
+    reactLimit,
+  )
+
+  expect(result).toEqual([])
+})
+
+test.each([
+  ['7.0.0', '7.1.0'],
+  ['7.0.0-rc.1', '7.1.0'],
+  ['8.2.0', '8.3.0'],
+])(
+  'does not list versions when the current version %s is at or above the limit',
+  async (currentVersion, latestVersion) => {
+    const listVersionsSpy = vi.fn(listVersions)
+
+    const result = await limitUpdatesToTarget(
+      [reactUpdate(currentVersion, latestVersion, 'unknown')],
+      undefined,
+      listVersionsSpy,
+      reactLimit,
+    )
+
+    expect(result).toEqual([])
+    expect(listVersionsSpy).not.toHaveBeenCalled()
+  },
+)

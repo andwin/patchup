@@ -54,6 +54,9 @@ const limitUpdate = async (
 
   if (target && update.versionDiff === 'unknown') return undefined
 
+  // Nothing newer can be below the limit, so there is nothing to look up
+  if (below && !isBelow(update.currentVersion, below)) return undefined
+
   // The latest version is already within the limits, so there is nothing to look up
   if (isWithinTarget(update, target) && isBelow(update.targetVersion, below)) {
     return update
@@ -99,16 +102,25 @@ const isWithinTarget = (
   return versionDiffValues[update.versionDiff] >= versionDiffValues[target]
 }
 
-// A version that cannot be parsed, e.g. a pre-release, cannot be shown to be below the limit
+// A pre-release is compared by its numbers, so 7.0.0-rc.1 is not below 7.0.0
 const isBelow = (
   version: string,
   below: ParsedVersion | undefined,
 ): boolean => {
   if (!below) return true
 
-  const parsedVersion = parseVersion(version)
+  const parsedVersion = parseVersionNumbers(version)
 
   return !!parsedVersion && compareVersions(parsedVersion, below) < 0
+}
+
+const parseVersionNumbers = (version: string): ParsedVersion | undefined => {
+  const match = version.match(/^(\d+)\.(\d+)\.(\d+)(?:-.+)?$/)
+  if (!match) return undefined
+
+  const [major, minor, patch] = match.slice(1).map(Number)
+
+  return [major, minor, patch]
 }
 
 export default limitUpdatesToTarget
