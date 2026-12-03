@@ -34,17 +34,20 @@ test('reject --below without a value', () => {
   expect(processExit).toHaveBeenCalledWith(1)
 })
 
-test.each(['react', '@scope/name', 'react@^7', 'react@7.x'])(
-  'reject %s',
-  (value) => {
-    expect(() => verifyBelow(['zod@4', value])).toThrow()
+test.each([
+  'react',
+  '@scope/name',
+  'react@^7',
+  'react@7.x',
+  'react@7,react-dom@7',
+])('reject %s', (value) => {
+  expect(() => verifyBelow(['zod@4', value])).toThrow()
 
-    expect(consoleError).toHaveBeenCalledWith(
-      `Invalid --below: "${value}". Expected <package>@<version>, e.g. react@7 or react@6.3`,
-    )
-    expect(processExit).toHaveBeenCalledWith(1)
-  },
-)
+  expect(consoleError).toHaveBeenCalledWith(
+    `Invalid --below: "${value}". Expected <package>@<version>, e.g. react@7 or react@6.3`,
+  )
+  expect(processExit).toHaveBeenCalledWith(1)
+})
 
 test('reject the same package given twice', () => {
   expect(() => verifyBelow(['react@7', 'react@6.3'])).toThrow()

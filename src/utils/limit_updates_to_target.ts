@@ -26,6 +26,7 @@ const limitUpdatesToTarget = async (
   versionLimits: VersionLimit[] = [],
 ): Promise<Update[]> => {
   const limitingTarget = target === 'latest' ? undefined : target
+
   if (!limitingTarget && !versionLimits.length) return updates
 
   const limitedUpdates = await mapWithConcurrency(

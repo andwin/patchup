@@ -23,6 +23,10 @@ test.each([
   'react@7.0.0.1',
   'react@7.',
   'react@7.0.0-beta.1',
+  'react@7,react-dom@7',
+  'react@@7',
+  'react @7',
+  'react dom@7',
   '',
 ])('returns undefined for %j', (value) => {
   expect(parseVersionLimit(value)).toBeUndefined()

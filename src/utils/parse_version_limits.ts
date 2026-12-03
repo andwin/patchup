@@ -2,6 +2,9 @@ import type VersionLimit from '../types/version_limit'
 
 const versionPattern = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?$/
 
+// A comma, a space or a second @ means the value is not a single package, e.g. react@7,react-dom@7
+const packagePattern = /^@?[^@,\s]+$/
+
 // Values that cannot be parsed are skipped here, they are reported by verifyBelow
 const parseVersionLimits = (values: string[] | undefined): VersionLimit[] =>
   (values ?? [])
@@ -16,6 +19,8 @@ export const parseVersionLimit = (value: string): VersionLimit | undefined => {
   if (separatorIndex <= 0) return undefined
 
   const pattern = trimmedValue.slice(0, separatorIndex)
+  if (!packagePattern.test(pattern)) return undefined
+
   const match = trimmedValue.slice(separatorIndex + 1).match(versionPattern)
   if (!match) return undefined
 
