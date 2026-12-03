@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import type Update from '../types/update'
+import type VersionLimit from '../types/version_limit'
 import limitUpdatesToTarget from './limit_updates_to_target'
 
 const workspace = { name: 'root', root: true }
@@ -8,6 +9,7 @@ const versionsByPackage: Record<string, string[]> = {
   vitest: ['3.0.1', '3.0.2', '3.1.0', '4.0.0'],
   zod: ['4.1.13', '4.3.2'],
   sass: ['1.96.0', '1.96.1'],
+  react: ['5.9.0', '6.0.0', '6.2.4', '6.3.0', '7.0.0', '7.1.0'],
 }
 
 const listVersions = async (packageName: string) =>
@@ -261,4 +263,141 @@ test('skips updates whose versions cannot be listed and warns about them', async
   )
 
   warn.mockRestore()
+})
+
+const reactLimit: VersionLimit[] = [{ pattern: 'react', below: [7, 0, 0] }]
+
+const reactUpdate = (
+  currentVersion: string,
+  targetVersion: string,
+  versionDiff: Update['versionDiff'],
+): Update => ({
+  packageName: 'react',
+  workspace,
+  versionDiff,
+  currentVersion,
+  targetVersion,
+})
+
+test('limits an update to the latest version below the limit', async () => {
+  const update = reactUpdate('5.9.0', '7.1.0', 'major')
+
+  const result = await limitUpdatesToTarget(
+    [update],
+    undefined,
+    listVersions,
+    reactLimit,
+  )
+
+  expect(result).toEqual([reactUpdate('5.9.0', '6.3.0', 'major')])
+})
+
+test('keeps updates below the limit without listing versions', async () => {
+  const listVersionsSpy = vi.fn(listVersions)
+  const updates: Update[] = [
+    reactUpdate('5.9.0', '6.3.0', 'major'),
+    {
+      packageName: 'zod',
+      workspace,
+      versionDiff: 'minor',
+      currentVersion: '4.1.13',
+      targetVersion: '4.3.2',
+    },
+  ]
+
+  const result = await limitUpdatesToTarget(
+    updates,
+    'latest',
+    listVersionsSpy,
+    reactLimit,
+  )
+
+  expect(result).toEqual(updates)
+  expect(listVersionsSpy).not.toHaveBeenCalled()
+})
+
+test('keeps updates with an unknown version diff when no limit matches them', async () => {
+  const updates: Update[] = [
+    {
+      packageName: 'canary',
+      workspace,
+      versionDiff: 'unknown',
+      currentVersion: '1.0.0-beta.1',
+      targetVersion: '1.0.0',
+    },
+    reactUpdate('5.9.0', '7.1.0', 'major'),
+  ]
+
+  const result = await limitUpdatesToTarget(
+    updates,
+    undefined,
+    listVersions,
+    reactLimit,
+  )
+
+  expect(result.map((update) => update.packageName)).toEqual([
+    'canary',
+    'react',
+  ])
+})
+
+test('removes an update when the current version is at or above the limit', async () => {
+  const result = await limitUpdatesToTarget(
+    [reactUpdate('7.0.0', '7.1.0', 'minor')],
+    undefined,
+    listVersions,
+    reactLimit,
+  )
+
+  expect(result).toEqual([])
+})
+
+test('removes an update when the latest version cannot be parsed and a limit matches', async () => {
+  const result = await limitUpdatesToTarget(
+    [reactUpdate('6.0.0', '8.0.0-rc.1', 'unknown')],
+    undefined,
+    listVersions,
+    reactLimit,
+  )
+
+  expect(result).toEqual([])
+})
+
+test('applies both the target and the limit', async () => {
+  const result = await limitUpdatesToTarget(
+    [reactUpdate('6.0.0', '7.1.0', 'major')],
+    'minor',
+    listVersions,
+    [{ pattern: 'react', below: [6, 3, 0] }],
+  )
+
+  expect(result).toEqual([reactUpdate('6.0.0', '6.2.4', 'minor')])
+})
+
+test('looks up the versions once for a package limited by both the target and the limit', async () => {
+  const listVersionsSpy = vi.fn(listVersions)
+
+  await limitUpdatesToTarget(
+    [reactUpdate('6.0.0', '7.1.0', 'major')],
+    'patch',
+    listVersionsSpy,
+    reactLimit,
+  )
+
+  expect(listVersionsSpy).toHaveBeenCalledTimes(1)
+})
+
+test('skips a package with a limit when its versions cannot be listed', async () => {
+  const failingListVersions = async () => {
+    throw new Error('E404')
+  }
+
+  const result = await limitUpdatesToTarget(
+    [reactUpdate('5.9.0', '7.1.0', 'major')],
+    undefined,
+    failingListVersions,
+    reactLimit,
+  )
+
+  expect(result).toEqual([])
 })

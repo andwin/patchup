@@ -1,12 +1,20 @@
+import type ParsedVersion from '../types/parsed_version'
 import type Target from '../types/target'
 import type Update from '../types/update'
+import type VersionLimit from '../types/version_limit'
+import findVersionLimit from './find_version_limit'
 import logger from './logger'
 import mapWithConcurrency from './map_with_concurrency'
-import pickTargetVersion from './pick_target_version'
+import pickTargetVersion, {
+  compareVersions,
+  parseVersion,
+} from './pick_target_version'
 import semverDiff from './semver_diff'
 import versionDiffValues from './version_diff_values'
 
 type ListVersions = (packageName: string) => Promise<string[]>
+
+type LimitingTarget = Exclude<Target, 'latest'>
 
 // Each lookup starts a package manager process, so avoid starting one per package at once
 const maxConcurrentLookups = 8
@@ -15,13 +23,21 @@ const limitUpdatesToTarget = async (
   updates: Update[],
   target: Target | undefined,
   listVersions: ListVersions,
+  versionLimits: VersionLimit[] = [],
 ): Promise<Update[]> => {
-  if (!target || target === 'latest') return updates
+  const limitingTarget = target === 'latest' ? undefined : target
+  if (!limitingTarget && !versionLimits.length) return updates
 
   const limitedUpdates = await mapWithConcurrency(
     updates,
     maxConcurrentLookups,
-    (update) => limitUpdate(update, target, listVersions),
+    (update) =>
+      limitUpdate(
+        update,
+        limitingTarget,
+        findVersionLimit(versionLimits, update.packageName),
+        listVersions,
+      ),
   )
 
   return limitedUpdates.filter((update) => update !== undefined)
@@ -29,13 +45,16 @@ const limitUpdatesToTarget = async (
 
 const limitUpdate = async (
   update: Update,
-  target: Exclude<Target, 'latest'>,
+  target: LimitingTarget | undefined,
+  below: ParsedVersion | undefined,
   listVersions: ListVersions,
 ): Promise<Update | undefined> => {
-  if (update.versionDiff === 'unknown') return undefined
+  if (!target && !below) return update
 
-  // The latest version is already within the limit, so there is nothing to look up
-  if (versionDiffValues[update.versionDiff] >= versionDiffValues[target]) {
+  if (target && update.versionDiff === 'unknown') return undefined
+
+  // The latest version is already within the limits, so there is nothing to look up
+  if (isWithinTarget(update, target) && isBelow(update.targetVersion, below)) {
     return update
   }
 
@@ -58,6 +77,7 @@ const limitUpdate = async (
     update.targetVersion,
     versions,
     target,
+    below,
   )
   if (!targetVersion) return undefined
 
@@ -66,6 +86,28 @@ const limitUpdate = async (
     targetVersion,
     versionDiff: semverDiff(update.currentVersion, targetVersion),
   }
+}
+
+const isWithinTarget = (
+  update: Update,
+  target: LimitingTarget | undefined,
+): boolean => {
+  if (!target) return true
+  if (update.versionDiff === 'unknown') return false
+
+  return versionDiffValues[update.versionDiff] >= versionDiffValues[target]
+}
+
+// A version that cannot be parsed, e.g. a pre-release, cannot be shown to be below the limit
+const isBelow = (
+  version: string,
+  below: ParsedVersion | undefined,
+): boolean => {
+  if (!below) return true
+
+  const parsedVersion = parseVersion(version)
+
+  return !!parsedVersion && compareVersions(parsedVersion, below) < 0
 }
 
 export default limitUpdatesToTarget
