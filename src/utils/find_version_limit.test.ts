@@ -29,3 +29,12 @@ test('returns the lowest limit when several patterns match', () => {
 test('returns undefined without limits', () => {
   expect(findVersionLimit([], 'react')).toBeUndefined()
 })
+
+test('pick the lowest limit when the same pattern is given twice', () => {
+  const versionLimits = [
+    { pattern: 'react', below: [8, 0, 0] },
+    { pattern: 'react', below: [7, 0, 0] },
+  ] satisfies VersionLimit[]
+
+  expect(findVersionLimit(versionLimits, 'react')).toEqual([7, 0, 0])
+})
