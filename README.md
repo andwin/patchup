@@ -96,6 +96,8 @@ Overrides added by `pnpm audit --fix` pile up over time, since pnpm never remove
 
 Do not use `--audit-fix` if you have overrides you added by hand, since they are removed too.
 
+`--audit-fix` does not take `--below` into account, so fixing a vulnerability can still raise a package to or above its limit.
+
 ### Log file
 
 When an update or fixing vulnerabilities fails, the error and the command output are written to `patchup.log` in the directory where `patchup` is run. The output is also written there when `pnpm audit --fix update` exits with a non-zero code. That happens when vulnerabilities remain, but also on other errors, so `patchup` carries on in both cases. The log from the previous run is removed when a new run starts.
