@@ -60,7 +60,7 @@ const run = async () => {
   await fileLogger.ignoreLogFile()
   await verifyPristineState()
   verifyTarget(filter.target)
-  verifyBelow(commandLineArguments.below)
+  verifyBelow(commandLineArguments.below, process.argv.slice(2))
   verifyGroups(groups)
   const packageManager = await detectPackageManager()
   logger.debug('Detected package manager', packageManager)
