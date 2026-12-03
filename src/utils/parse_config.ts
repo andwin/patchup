@@ -13,6 +13,7 @@ const parseConfig = (content: string): Config => {
   verifyKeys(config)
   verifyTypes(config)
   verifyNoEmptyValues(config)
+  verifyNoSpaces(config)
 
   const belowProblem = describeBelowProblem(config.below ?? [])
   if (belowProblem) throw new Error(`"below": ${belowProblem}`)
@@ -25,7 +26,7 @@ const parseObject = (content: string): Record<string, unknown> => {
 
   try {
     // Some editors save the file with a byte order mark, which is not JSON
-    value = JSON.parse(content.replace(/^﻿/, ''))
+    value = JSON.parse(content.replace(/^\uFEFF/, ''))
   } catch {
     throw new Error('not valid JSON')
   }
@@ -61,7 +62,7 @@ const verifyTypes: (
   const { group } = config
   if (
     'group' in config &&
-    !(Array.isArray(group) && group.every(isListOfStrings))
+    !(Array.isArray(group) && group.every(isListOfPackageNames))
   ) {
     throw new Error(
       '"group" must be a list of groups, where each group is a list of package names, e.g. [["react", "react-dom"]]',
@@ -78,6 +79,11 @@ const verifyTypes: (
 const isListOfStrings = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => typeof entry === 'string')
 
+// A comma means the group is written like the value of --group, which would
+// be read as a single package name that matches nothing
+const isListOfPackageNames = (value: unknown): value is string[] =>
+  isListOfStrings(value) && value.every((entry) => !entry.includes(','))
+
 const verifyNoEmptyValues = (config: Config) => {
   const valuesByKey: [string, string[]][] = [
     ['below', config.below ?? []],
@@ -93,6 +99,22 @@ const verifyNoEmptyValues = (config: Config) => {
   for (const [key, values] of valuesByKey) {
     if (values.some((value) => !value.trim())) {
       throw new Error(`"${key}" has an empty value`)
+    }
+  }
+}
+
+// A package name with a space in it matches nothing, so it is most likely a typo
+const verifyNoSpaces = (config: Config) => {
+  const namesByKey: [string, string[]][] = [
+    ['exclude', config.exclude ?? []],
+    ['group', (config.group ?? []).flat()],
+  ]
+
+  for (const [key, names] of namesByKey) {
+    const nameWithSpace = names.find((name) => /\s/.test(name))
+
+    if (nameWithSpace !== undefined) {
+      throw new Error(`"${key}": "${nameWithSpace}" contains a space`)
     }
   }
 }

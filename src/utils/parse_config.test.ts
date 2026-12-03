@@ -21,7 +21,7 @@ test('accept an empty object', () => {
 })
 
 test('accept a file that starts with a byte order mark', () => {
-  expect(parseConfig('﻿{"test":"pnpm test:ci"}')).toEqual({
+  expect(parseConfig('\uFEFF{"test":"pnpm test:ci"}')).toEqual({
     test: 'pnpm test:ci',
   })
 })
@@ -104,4 +104,24 @@ test.each([
   [['react@7', 'react@6'], '"below": "react" is given more than once'],
 ])('reject the below entries %j', (below, message) => {
   expect(() => parseConfig(JSON.stringify({ below }))).toThrow(message)
+})
+
+test.each([[['vitest,@vitest/*']], [['react,react-dom', 'scheduler']]])(
+  'reject a group with comma separated names: %j',
+  (group) => {
+    expect(() => parseConfig(JSON.stringify({ group: [group] }))).toThrow(
+      '"group" must be a list of groups, where each group is a list of package names, e.g. [["react", "react-dom"]]',
+    )
+  },
+)
+
+test.each([
+  [{ exclude: [' eslint'] }, '"exclude": " eslint" contains a space'],
+  [{ group: [['react ', 'react-dom']] }, '"group": "react " contains a space'],
+  [
+    { group: [['react dom', 'scheduler']] },
+    '"group": "react dom" contains a space',
+  ],
+])('reject a package name with a space: %j', (config, message) => {
+  expect(() => parseConfig(JSON.stringify(config))).toThrow(message)
 })
