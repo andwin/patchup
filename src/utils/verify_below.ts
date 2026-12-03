@@ -18,30 +18,10 @@ export const verifyBelow = (
     process.exit(1)
   }
 
-  const seenPatterns = new Set<string>()
-
-  for (const value of values) {
-    const versionLimit = parseVersionLimit(value)
-    if (!versionLimit) {
-      console.error(
-        `Invalid --below: "${value}". Expected <package>@<version>, e.g. react@7 or react@6.3`,
-      )
-      process.exit(1)
-    }
-
-    if (versionLimit.below.every((part) => part === 0)) {
-      console.error(`Invalid --below: "${value}". No version is below 0.0.0`)
-      process.exit(1)
-    }
-
-    if (seenPatterns.has(versionLimit.pattern)) {
-      console.error(
-        `Invalid --below: "${versionLimit.pattern}" is given more than once`,
-      )
-      process.exit(1)
-    }
-
-    seenPatterns.add(versionLimit.pattern)
+  const problem = describeBelowProblem(values)
+  if (problem) {
+    console.error(`Invalid --below: ${problem}`)
+    process.exit(1)
   }
 }
 
@@ -55,3 +35,28 @@ const hasFlagWithoutValue = (argv: string[]): boolean =>
 
     return nextArgument === undefined || nextArgument.startsWith('-')
   })
+
+// Describes the first value that cannot be used as a limit, without naming
+// where the values come from, so the config file can report it too
+export const describeBelowProblem = (values: string[]): string | undefined => {
+  const seenPatterns = new Set<string>()
+
+  for (const value of values) {
+    const versionLimit = parseVersionLimit(value)
+    if (!versionLimit) {
+      return `"${value}". Expected <package>@<version>, e.g. react@7 or react@6.3`
+    }
+
+    if (versionLimit.below.every((part) => part === 0)) {
+      return `"${value}". No version is below 0.0.0`
+    }
+
+    if (seenPatterns.has(versionLimit.pattern)) {
+      return `"${versionLimit.pattern}" is given more than once`
+    }
+
+    seenPatterns.add(versionLimit.pattern)
+  }
+
+  return undefined
+}
