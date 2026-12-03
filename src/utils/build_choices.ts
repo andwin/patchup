@@ -32,6 +32,7 @@ const buildChoices = async (
         filterUpdates(updates, filter),
         filter.target,
         listVersions,
+        filter.versionLimits,
       )
     } catch (e) {
       logger.error('Error filtering updates', e)

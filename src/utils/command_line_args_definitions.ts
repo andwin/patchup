@@ -52,6 +52,14 @@ const commandLineArgsDefinitions: OptionDefinitionWithDescription[] = [
       'Which version to update to: patch picks the latest patch, minor the latest minor or patch, and latest the latest version (default).',
   },
   {
+    name: 'below',
+    alias: 'b',
+    type: String,
+    multiple: true,
+    description:
+      'Keep a package below a version, as <package>@<version>. "react@7" allows everything lower than 7.0.0, "react@6.3" everything lower than 6.3.0. Supports * as a wildcard in the package name.',
+  },
+  {
     name: 'test',
     type: String,
     description: 'Custom command to run tests after updating packages.',

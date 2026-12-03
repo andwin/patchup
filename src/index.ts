@@ -15,8 +15,10 @@ import listWorkspaces from './utils/list_workspaces'
 import { enableDebug, logger } from './utils/logger'
 import packageVersion from './utils/package_version'
 import parseGroups from './utils/parse_groups'
+import parseVersionLimits from './utils/parse_version_limits'
 import selectUpdates from './utils/select_updates'
 import { verifyAuditFix } from './utils/verify_audit_fix'
+import { verifyBelow } from './utils/verify_below'
 import verifyGitRepo from './utils/verify_git_repo'
 import { verifyGroups } from './utils/verify_groups'
 import verifyPristineState from './utils/verify_pristine_state'
@@ -28,6 +30,7 @@ const filter = {
   workspaces: commandLineArguments.workspace,
   packages: commandLineArguments.package,
   target: commandLineArguments.target,
+  versionLimits: parseVersionLimits(commandLineArguments.below),
   excludedPackages: commandLineArguments.exclude,
 }
 const customCommands = {
@@ -57,6 +60,7 @@ const run = async () => {
   await fileLogger.ignoreLogFile()
   await verifyPristineState()
   verifyTarget(filter.target)
+  verifyBelow(commandLineArguments.below)
   verifyGroups(groups)
   const packageManager = await detectPackageManager()
   logger.debug('Detected package manager', packageManager)
@@ -85,6 +89,7 @@ const updatePackages = async (packageManager: PackageManager) => {
   logger.debug('Packages filter', filter.packages)
   logger.debug('Excluded packages filter', filter.excludedPackages)
   logger.debug('Target', filter.target)
+  logger.debug('Version limits', filter.versionLimits)
   logger.debug('Groups', groups)
 
   if (!filteredWorkspaces.length) {

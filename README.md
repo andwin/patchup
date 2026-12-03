@@ -11,6 +11,7 @@ Automatically update npm packages one at a time, running tests after each update
 - Interactive package selection
 - Filter by workspace or package name
 - Update to the latest patch or minor instead of the latest version
+- Keep a package below a version, e.g. below a major with a known problem
 - Exclude packages you do not want to update
 - Match workspace and package names with `*` wildcards, e.g. `@lexical/*`
 - Update related packages together in a single batch
@@ -31,13 +32,14 @@ npx patchup [options]
 | `--package <name>` | `-p` | Filter by package name (can be used multiple times). Supports `*` as a wildcard |
 | `--exclude <name>` | `-x` | Exclude updates by package name (can be used multiple times). Supports `*` as a wildcard. Takes precedence over `--package` |
 | `--target <target>` | `-t` | Which version to update to: `patch`, `minor`, or `latest` (default). With `patch`, a package on 3.0.1 is updated to the latest 3.0.x even when 3.1.0 or 4.0.0 exists. With `minor`, it is updated to the latest 3.x.x |
+| `--below <package>@<version>` | `-b` | Keep a package below a version (can be used multiple times). `react@7` allows everything lower than 7.0.0, `react@6.3` everything lower than 6.3.0. The package name supports `*` as a wildcard. A package that is already at or above the version is skipped. Combined with `--target`, both limits apply |
 | `--test <command>` | | Custom test command (default: `pnpm test`) |
 | `--pre-update <command>` | | Custom command to run before updating packages |
 | `--auto` | `-a` | Automatically apply all updates matching the filters |
 | `--combine` | `-c` | Apply all updates together, run the tests once, and commit as a single commit |
 | `--group <packages>` | `-g` | Comma separated packages to update together (can be used multiple times). Supports `*` as a wildcard. Ignored when `--combine` is used |
 | `--audit-fix` | | After updating packages, remove **all** existing overrides from `pnpm-workspace.yaml` and fix vulnerabilities with `pnpm audit --fix`. See [Fixing vulnerabilities](#fixing-vulnerabilities). pnpm only |
-| `--audit-fix-only` | | Like `--audit-fix`, but skip the package updates. `--workspace`, `--package`, `--exclude`, `--target`, `--auto`, `--combine` and `--group` are ignored. pnpm only |
+| `--audit-fix-only` | | Like `--audit-fix`, but skip the package updates. `--workspace`, `--package`, `--exclude`, `--target`, `--below`, `--auto`, `--combine` and `--group` are ignored. pnpm only |
 
 ### Examples
 
@@ -59,6 +61,12 @@ npx patchup -p sass -p dayjs
 
 # Skip all @types/* packages and eslint
 npx patchup -x "@types/*" -x eslint
+
+# Update react, but stay below version 7
+npx patchup -b react@7
+
+# Keep all @lexical/* packages below 0.22
+npx patchup -b "@lexical/*@0.22"
 
 # Apply all updates together and run the tests just once
 npx patchup -a -c
@@ -107,9 +115,11 @@ In CI the log is lost with the runner, so save it as an artifact to be able to r
 
 ### Wildcards
 
-`--workspace`, `--package`, `--exclude` and `--group` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system.
+`--workspace`, `--package`, `--exclude`, `--group` and the package name in `--below` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system.
 
 A package name in one group may not be matched by a pattern in another group, e.g. `-g "react*" -g "react-dom,scheduler"` is rejected. Two patterns that match the same package cannot be detected up front. In that case the first group wins.
+
+When several `--below` patterns match the same package, the lowest version wins, e.g. `-b "@lexical/*@0.22" -b "@lexical/react@0.20"` keeps `@lexical/react` below 0.20.
 
 Workspace names differ between package managers. With npm the name is the directory path, e.g. `packages/utils`, so `packages/*` works. With pnpm the name comes from `package.json`, e.g. `@repo/utils`, so use `@repo/*` instead.
 
