@@ -2,6 +2,7 @@
 
 import commandLineArgs from 'command-line-args'
 import type PackageManager from './types/package_manager'
+import type Settings from './types/settings'
 import applyUpdates from './utils/apply_updates'
 import auditFix from './utils/audit_fix'
 import buildChoices from './utils/build_choices'
@@ -12,10 +13,10 @@ import * as fileLogger from './utils/file_logger'
 import filterWorkspaces from './utils/filter_workspaces'
 import installPackagesBeforeUpdate from './utils/install_packages'
 import listWorkspaces from './utils/list_workspaces'
+import loadConfig from './utils/load_config'
 import { enableDebug, logger } from './utils/logger'
+import mergeSettings from './utils/merge_settings'
 import packageVersion from './utils/package_version'
-import parseGroups from './utils/parse_groups'
-import parseVersionLimits from './utils/parse_version_limits'
 import selectUpdates from './utils/select_updates'
 import { verifyAuditFix } from './utils/verify_audit_fix'
 import { verifyBelow } from './utils/verify_below'
@@ -26,18 +27,6 @@ import { verifyTarget } from './utils/verify_target'
 
 const commandLineArguments = commandLineArgs(commandLineArgsDefinitions)
 
-const filter = {
-  workspaces: commandLineArguments.workspace,
-  packages: commandLineArguments.package,
-  target: commandLineArguments.target,
-  versionLimits: parseVersionLimits(commandLineArguments.below),
-  excludedPackages: commandLineArguments.exclude,
-}
-const customCommands = {
-  test: commandLineArguments.test,
-  preUpdate: commandLineArguments['pre-update'],
-}
-const groups = parseGroups(commandLineArguments.group)
 const auditFixOnly: boolean = commandLineArguments['audit-fix-only']
 const auditFixEnabled: boolean =
   commandLineArguments['audit-fix'] || auditFixOnly
@@ -56,12 +45,24 @@ const run = async () => {
   enableDebug(commandLineArguments.debug)
   logger.debug('Debug mode enabled')
 
+  const config = loadConfig(commandLineArguments.config)
+  logger.debug('Config', config)
+  const settings = mergeSettings(config, {
+    below: commandLineArguments.below,
+    exclude: commandLineArguments.exclude,
+    group: commandLineArguments.group,
+    test: commandLineArguments.test,
+    'pre-update': commandLineArguments['pre-update'],
+  })
+
   await verifyGitRepo()
   await fileLogger.ignoreLogFile()
   await verifyPristineState()
-  verifyTarget(filter.target)
+  verifyTarget(commandLineArguments.target)
+  // Only the arguments are checked here, the limits in the config were
+  // checked when it was loaded. A pattern may be in both, the lowest wins
   verifyBelow(commandLineArguments.below, process.argv.slice(2))
-  verifyGroups(groups)
+  verifyGroups(settings.groups)
   const packageManager = await detectPackageManager()
   logger.debug('Detected package manager', packageManager)
   verifyAuditFix(packageManager, auditFixEnabled)
@@ -71,15 +72,26 @@ const run = async () => {
   await installPackagesBeforeUpdate(packageManager)
 
   if (!auditFixOnly) {
-    await updatePackages(packageManager)
+    await updatePackages(packageManager, settings)
   }
 
   if (auditFixEnabled) {
-    await auditFix(customCommands)
+    await auditFix(settings.customCommands)
   }
 }
 
-const updatePackages = async (packageManager: PackageManager) => {
+const updatePackages = async (
+  packageManager: PackageManager,
+  settings: Settings,
+) => {
+  const filter = {
+    workspaces: commandLineArguments.workspace,
+    packages: commandLineArguments.package,
+    target: commandLineArguments.target,
+    versionLimits: settings.versionLimits,
+    excludedPackages: settings.excludedPackages,
+  }
+
   const workspaces = await listWorkspaces(packageManager)
   logger.debug('Workspaces', workspaces)
   logger.debug('Workspace filter', filter.workspaces)
@@ -90,7 +102,7 @@ const updatePackages = async (packageManager: PackageManager) => {
   logger.debug('Excluded packages filter', filter.excludedPackages)
   logger.debug('Target', filter.target)
   logger.debug('Version limits', filter.versionLimits)
-  logger.debug('Groups', groups)
+  logger.debug('Groups', settings.groups)
 
   if (!filteredWorkspaces.length) {
     logger.error('No matching workspaces found')
@@ -123,9 +135,9 @@ const updatePackages = async (packageManager: PackageManager) => {
   await applyUpdates(
     packageManager,
     updatesToApply,
-    customCommands,
+    settings.customCommands,
     commandLineArguments.combine,
-    groups,
+    settings.groups,
   )
 }
 

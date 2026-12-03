@@ -15,6 +15,7 @@ Automatically update npm packages one at a time, running tests after each update
 - Exclude packages you do not want to update
 - Match workspace and package names with `*` wildcards, e.g. `@lexical/*`
 - Update related packages together in a single batch
+- Keep the settings of a project in a config file
 - Fix vulnerabilities with `pnpm audit --fix` and clean out old overrides
 
 ## Usage
@@ -35,6 +36,7 @@ npx patchup [options]
 | `--below <package>@<version>` | `-b` | Keep a package below a version (can be used multiple times). `react@7` allows everything lower than 7.0.0, `react@6.3` everything lower than 6.3.0. The package name supports `*` as a wildcard. A package that is already at or above the version is skipped. Combined with `--target`, both limits apply |
 | `--test <command>` | | Custom test command (default: `pnpm test`) |
 | `--pre-update <command>` | | Custom command to run before updating packages |
+| `--config <path>` | | Path to a config file (default: `patchup.json` in the current directory, when it exists). See [Config file](#config-file) |
 | `--auto` | `-a` | Automatically apply all updates matching the filters |
 | `--combine` | `-c` | Apply all updates together, run the tests once, and commit as a single commit |
 | `--group <packages>` | `-g` | Comma separated packages to update together (can be used multiple times). Supports `*` as a wildcard. Ignored when `--combine` is used |
@@ -77,12 +79,44 @@ npx patchup -g "react,react-dom"
 # Update vitest and all @vitest/* packages together in a single commit
 npx patchup -g "vitest,@vitest/*"
 
+# Use another config file
+npx patchup --config patchup.ci.json
+
 # Update all packages, then fix vulnerabilities
 npx patchup -a --audit-fix
 
 # Only fix vulnerabilities
 npx patchup --audit-fix-only
 ```
+
+### Config file
+
+Settings that belong to the project can be kept in a `patchup.json` in the directory where `patchup` is run, so that every developer and CI use the same ones:
+
+```json
+{
+  "below": ["react@7", "@lexical/*@0.22"],
+  "exclude": ["@types/*", "eslint"],
+  "group": [
+    ["react", "react-dom"],
+    ["vitest", "@vitest/*"]
+  ],
+  "test": "pnpm test:ci",
+  "pre-update": "pnpm build"
+}
+```
+
+The keys are named after their options and every key is optional. No other keys are allowed, so e.g. `target` is still only an option. `below` and `exclude` are written like the values of the options. `group` differs: in the file a group is a list of package names, while `--group` takes them comma separated.
+
+The options are combined with the file:
+
+- `--below`, `--exclude` and `--group` add to what is in the file. Nothing in the file can be removed from the command line
+- `--test` and `--pre-update` replace the command in the file
+- The same package in `below` in the file and in `--below` is allowed, and the lowest version wins. With `react@8` in the file, `-b react@7` keeps react below 7, while `-b react@9` changes nothing
+
+Use `--config <path>` to read another file instead of `patchup.json`. A file given with `--config` has to exist, while `patchup.json` is simply not used when it is missing. The file is only looked for in the current directory, not in the directories above it.
+
+Check the file in. `patchup` needs a repository without uncommitted changes, and a file that is checked in is what gives everyone the same settings.
 
 ### Fixing vulnerabilities
 
@@ -117,7 +151,7 @@ In CI the log is lost with the runner, so save it as an artifact to be able to r
 
 ### Wildcards
 
-`--workspace`, `--package`, `--exclude`, `--group` and the package name in `--below` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system.
+`--workspace`, `--package`, `--exclude`, `--group` and the package name in `--below` accept `*` as a wildcard matching any characters, including `/`. Quote the pattern so your shell does not expand it against the file system. The patterns in `below`, `exclude` and `group` in the [config file](#config-file) follow the same rules.
 
 A package name in one group may not be matched by a pattern in another group, e.g. `-g "react*" -g "react-dom,scheduler"` is rejected. Two patterns that match the same package cannot be detected up front. In that case the first group wins.
 

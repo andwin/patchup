@@ -70,6 +70,12 @@ const commandLineArgsDefinitions: OptionDefinitionWithDescription[] = [
     description: 'Custom command to run before updating packages.',
   },
   {
+    name: 'config',
+    type: String,
+    description:
+      'Path to a config file with below, exclude, group, test and pre-update. Defaults to patchup.json in the current directory, when it exists.',
+  },
+  {
     name: 'auto',
     alias: 'a',
     type: Boolean,
