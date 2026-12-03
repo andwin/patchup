@@ -28,7 +28,7 @@ const pickTargetVersion = (
   return candidates[0]?.version
 }
 
-export const parseVersion = (version: string): ParsedVersion | undefined => {
+const parseVersion = (version: string): ParsedVersion | undefined => {
   // Only plain versions count, so pre-releases are never picked
   const match = version.match(/^(\d+)\.(\d+)\.(\d+)$/)
   if (!match) return undefined

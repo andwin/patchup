@@ -5,10 +5,7 @@ import type VersionLimit from '../types/version_limit'
 import findVersionLimit from './find_version_limit'
 import logger from './logger'
 import mapWithConcurrency from './map_with_concurrency'
-import pickTargetVersion, {
-  compareVersions,
-  parseVersion,
-} from './pick_target_version'
+import pickTargetVersion, { compareVersions } from './pick_target_version'
 import semverDiff from './semver_diff'
 import versionDiffValues from './version_diff_values'
 
