@@ -1,12 +1,12 @@
+import type ParsedVersion from '../types/parsed_version'
 import type Target from '../types/target'
-
-type ParsedVersion = [number, number, number]
 
 const pickTargetVersion = (
   currentVersion: string,
   latestVersion: string,
   versions: string[],
-  target: Exclude<Target, 'latest'>,
+  target: Target | undefined,
+  below?: ParsedVersion,
 ): string | undefined => {
   const current = parseVersion(currentVersion)
   const latest = parseVersion(latestVersion)
@@ -20,14 +20,15 @@ const pickTargetVersion = (
         !!candidate.parsed &&
         compareVersions(candidate.parsed, current) > 0 &&
         compareVersions(candidate.parsed, latest) <= 0 &&
-        isWithinTarget(current, candidate.parsed, target),
+        isWithinTarget(current, candidate.parsed, target) &&
+        isBelow(candidate.parsed, below),
     )
     .sort((a, b) => compareVersions(b.parsed, a.parsed))
 
   return candidates[0]?.version
 }
 
-const parseVersion = (version: string): ParsedVersion | undefined => {
+export const parseVersion = (version: string): ParsedVersion | undefined => {
   // Only plain versions count, so pre-releases are never picked
   const match = version.match(/^(\d+)\.(\d+)\.(\d+)$/)
   if (!match) return undefined
@@ -37,18 +38,26 @@ const parseVersion = (version: string): ParsedVersion | undefined => {
   return [major, minor, patch]
 }
 
-const compareVersions = (a: ParsedVersion, b: ParsedVersion): number =>
+export const compareVersions = (a: ParsedVersion, b: ParsedVersion): number =>
   a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 
 const isWithinTarget = (
   current: ParsedVersion,
   candidate: ParsedVersion,
-  target: Exclude<Target, 'latest'>,
+  target: Target | undefined,
 ): boolean => {
+  if (!target || target === 'latest') return true
+
   const sameMajor = candidate[0] === current[0]
   if (target === 'minor') return sameMajor
 
   return sameMajor && candidate[1] === current[1]
 }
+
+// The limit is exclusive, so the limit version itself is not allowed
+const isBelow = (
+  candidate: ParsedVersion,
+  below: ParsedVersion | undefined,
+): boolean => !below || compareVersions(candidate, below) < 0
 
 export default pickTargetVersion
