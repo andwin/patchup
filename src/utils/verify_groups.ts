@@ -6,14 +6,14 @@ export const verifyGroups = (groups: string[][]) => {
   for (const group of groups) {
     if (group.length < 2 && !group.some(hasWildcard)) {
       console.error(
-        `Invalid --group: "${group.join(',')}". A group needs at least two package names or a pattern with *`,
+        `Invalid group: "${group.join(',')}". A group needs at least two package names or a pattern with *`,
       )
       process.exit(1)
     }
 
     if (new Set(group).size !== group.length) {
       console.error(
-        `Invalid --group: "${group.join(',')}" lists the same package more than once`,
+        `Invalid group: "${group.join(',')}" lists the same package more than once`,
       )
       process.exit(1)
     }
@@ -21,7 +21,7 @@ export const verifyGroups = (groups: string[][]) => {
     const matchingPattern = findPatternMatchingPackageName(group, group)
     if (matchingPattern) {
       console.error(
-        `Invalid --group: "${group.join(',')}". "${matchingPattern.packageName}" is already matched by "${matchingPattern.pattern}"`,
+        `Invalid group: "${group.join(',')}". "${matchingPattern.packageName}" is already matched by "${matchingPattern.pattern}"`,
       )
       process.exit(1)
     }
@@ -29,7 +29,7 @@ export const verifyGroups = (groups: string[][]) => {
     for (const packageName of group) {
       if (seenPackages.has(packageName)) {
         console.error(
-          `Invalid --group: "${packageName}" is listed in more than one group`,
+          `Invalid group: "${packageName}" is listed in more than one group`,
         )
         process.exit(1)
       }
@@ -47,7 +47,7 @@ export const verifyGroups = (groups: string[][]) => {
 
     if (matchingPattern) {
       console.error(
-        `Invalid --group: "${matchingPattern.packageName}" is already matched by "${matchingPattern.pattern}" in another group`,
+        `Invalid group: "${matchingPattern.packageName}" is already matched by "${matchingPattern.pattern}" in another group`,
       )
       process.exit(1)
     }

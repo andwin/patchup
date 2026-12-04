@@ -40,7 +40,7 @@ test('reject a group with fewer than two package names', () => {
   expect(() => verifyGroups(groups)).toThrow()
 
   expect(consoleError).toHaveBeenCalledWith(
-    'Invalid --group: "react". A group needs at least two package names or a pattern with *',
+    'Invalid group: "react". A group needs at least two package names or a pattern with *',
   )
   expect(processExit).toHaveBeenCalledWith(1)
 })
@@ -51,7 +51,7 @@ test('reject a group that lists the same package more than once', () => {
   expect(() => verifyGroups(groups)).toThrow()
 
   expect(consoleError).toHaveBeenCalledWith(
-    'Invalid --group: "react,react" lists the same package more than once',
+    'Invalid group: "react,react" lists the same package more than once',
   )
   expect(processExit).toHaveBeenCalledWith(1)
 })
@@ -65,7 +65,7 @@ test('reject a package that is listed in more than one group', () => {
   expect(() => verifyGroups(groups)).toThrow()
 
   expect(consoleError).toHaveBeenCalledWith(
-    'Invalid --group: "react" is listed in more than one group',
+    'Invalid group: "react" is listed in more than one group',
   )
   expect(processExit).toHaveBeenCalledWith(1)
 })
@@ -94,7 +94,7 @@ test('reject a package name that is matched by a pattern in another group', () =
   expect(() => verifyGroups(groups)).toThrow()
 
   expect(consoleError).toHaveBeenCalledWith(
-    'Invalid --group: "react-dom" is already matched by "react*" in another group',
+    'Invalid group: "react-dom" is already matched by "react*" in another group',
   )
   expect(processExit).toHaveBeenCalledWith(1)
 })
@@ -105,7 +105,7 @@ test('reject a package name that is matched by a pattern in the same group', () 
   expect(() => verifyGroups(groups)).toThrow()
 
   expect(consoleError).toHaveBeenCalledWith(
-    'Invalid --group: "react,react*". "react" is already matched by "react*"',
+    'Invalid group: "react,react*". "react" is already matched by "react*"',
   )
   expect(processExit).toHaveBeenCalledWith(1)
 })

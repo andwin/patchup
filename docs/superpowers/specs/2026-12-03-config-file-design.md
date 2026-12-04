@@ -80,7 +80,7 @@ Checked at startup, before anything is installed or updated, with an error messa
 - A `below` entry that the flag would reject: wrong format, a version of 0, or a pattern given twice
 - A group that the flag would reject: fewer than two names without a wildcard, the same name twice, or a name already matched by a pattern
 
-The messages for values from the file point at the file and the key, not at the flag.
+The messages for values from the file point at the file and the key, not at the flag. The exception is the rules for what a group may contain: they are checked on the groups from the file and the arguments together, and reported as `Invalid group: ...` without a source.
 
 ## Approaches
 
@@ -100,7 +100,7 @@ For where the values are combined, there is one sensible way: build the settings
 - `parseVersionLimits` and `parseVersionLimit` in `src/utils/parse_version_limits.ts` already take the strings the file holds
 - `parseGroups` gives `string[][]`, which is the shape `group` has in the file, so the groups from the file are appended without parsing
 - `verifyBelow` in `src/utils/verify_below.ts` reports errors as `--below` and looks at `process.argv` to find a flag without a value. The values from the file need the same checks with their own messages, and the check for a repeated pattern has to stay per source
-- `verifyGroups` in `src/utils/verify_groups.ts` takes the combined list. Its messages say `--group`, also for a group that comes from the file
+- `verifyGroups` in `src/utils/verify_groups.ts` takes the combined list. Its messages say `Invalid group: ...` without naming the flag or the file, since a group can come from either
 - `src/utils/command_line_args_definitions.ts` gets `--config`
 - `README.md` gets the option, a section about the file with an example and the rules for combining it with arguments, and a GitHub Actions example if it adds anything
 
@@ -108,6 +108,5 @@ For where the values are combined, there is one sensible way: build the settings
 
 - Names and file layout of the reader, the validator and the config type
 - How the checks are shared between the flags and the file
-- Whether the error for a group from the file names the file, or keeps the wording of `verifyGroups`
 - Exact wording of error messages and help text
 - What is written to the debug log about the file
