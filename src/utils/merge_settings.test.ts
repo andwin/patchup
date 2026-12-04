@@ -78,7 +78,7 @@ test('replace test and pre-update from the config with the arguments', () => {
   })
 })
 
-test.each([null, ''])(
+test.each([null, '', '  '])(
   'keep the commands from the config when the flags have the value %j',
   (value) => {
     const settings = mergeSettings(config, { test: value, 'pre-update': value })
@@ -89,3 +89,15 @@ test.each([null, ''])(
     })
   },
 )
+
+test('trim the commands from the arguments', () => {
+  const settings = mergeSettings(config, {
+    test: ' pnpm test:unit ',
+    'pre-update': ' pnpm codegen ',
+  })
+
+  expect(settings.customCommands).toEqual({
+    test: 'pnpm test:unit',
+    preUpdate: 'pnpm codegen',
+  })
+})

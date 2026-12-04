@@ -26,10 +26,12 @@ const mergeSettings = (
     ...(commandLineArguments.exclude ?? []),
   ],
   groups: [...(config.group ?? []), ...parseGroups(commandLineArguments.group)],
-  // A flag without a value is null, which leaves the command from the config
+  // A flag without a value is null. That, or a blank value, leaves the command
+  // from the config instead of running an empty command
   customCommands: {
-    test: commandLineArguments.test || config.test,
-    preUpdate: commandLineArguments['pre-update'] || config['pre-update'],
+    test: commandLineArguments.test?.trim() || config.test,
+    preUpdate:
+      commandLineArguments['pre-update']?.trim() || config['pre-update'],
   },
 })
 
