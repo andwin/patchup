@@ -116,12 +116,26 @@ test.each([[['vitest,@vitest/*']], [['react,react-dom', 'scheduler']]])(
 )
 
 test.each([
-  [{ exclude: [' eslint'] }, '"exclude": " eslint" contains a space'],
-  [{ group: [['react ', 'react-dom']] }, '"group": "react " contains a space'],
-  [
-    { group: [['react dom', 'scheduler']] },
-    '"group": "react dom" contains a space',
-  ],
-])('reject a package name with a space: %j', (config, message) => {
-  expect(() => parseConfig(JSON.stringify(config))).toThrow(message)
+  [{ exclude: [' eslint'] }, '" eslint"'],
+  [{ exclude: ['eslint,prettier'] }, '"eslint,prettier"'],
+  [{ exclude: ['react@7'] }, '"react@7"'],
+  [{ exclude: ['@types/node@22'] }, '"@types/node@22"'],
+  [{ group: [['react ', 'react-dom']] }, '"react "'],
+  [{ group: [['react dom', 'scheduler']] }, '"react dom"'],
+  [{ group: [['react@7', 'react-dom']] }, '"react@7"'],
+])('reject a value that is not a single package name: %j', (config, name) => {
+  const key = Object.keys(config)[0]
+
+  expect(() => parseConfig(JSON.stringify(config))).toThrow(
+    `"${key}": ${name} is not a single package name`,
+  )
+})
+
+test('accept scoped names and wildcards', () => {
+  const config = {
+    exclude: ['@types/*', '@scope/name', '*'],
+    group: [['vitest', '@vitest/*']],
+  }
+
+  expect(parseConfig(JSON.stringify(config))).toEqual(config)
 })

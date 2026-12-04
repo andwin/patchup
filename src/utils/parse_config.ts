@@ -1,4 +1,5 @@
 import type Config from '../types/config'
+import { packagePattern } from './parse_version_limits'
 import { describeBelowProblem } from './verify_below'
 
 const listKeys = ['below', 'exclude'] as const
@@ -13,7 +14,7 @@ const parseConfig = (content: string): Config => {
   verifyKeys(config)
   verifyTypes(config)
   verifyNoEmptyValues(config)
-  verifyNoSpaces(config)
+  verifyPackageNames(config)
 
   const belowProblem = describeBelowProblem(config.below ?? [])
   if (belowProblem) throw new Error(`"below": ${belowProblem}`)
@@ -103,18 +104,19 @@ const verifyNoEmptyValues = (config: Config) => {
   }
 }
 
-// A package name with a space in it matches nothing, so it is most likely a typo
-const verifyNoSpaces = (config: Config) => {
+// A comma, a space or a version after the name matches no package, so the
+// entry would silently do nothing
+const verifyPackageNames = (config: Config) => {
   const namesByKey: [string, string[]][] = [
     ['exclude', config.exclude ?? []],
     ['group', (config.group ?? []).flat()],
   ]
 
   for (const [key, names] of namesByKey) {
-    const nameWithSpace = names.find((name) => /\s/.test(name))
+    const invalidName = names.find((name) => !packagePattern.test(name))
 
-    if (nameWithSpace !== undefined) {
-      throw new Error(`"${key}": "${nameWithSpace}" contains a space`)
+    if (invalidName !== undefined) {
+      throw new Error(`"${key}": "${invalidName}" is not a single package name`)
     }
   }
 }
