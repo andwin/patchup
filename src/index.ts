@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import commandLineArgs from 'command-line-args'
 import type PackageManager from './types/package_manager'
 import type Settings from './types/settings'
 import applyUpdates from './utils/apply_updates'
@@ -17,6 +16,7 @@ import loadConfig from './utils/load_config'
 import { enableDebug, logger } from './utils/logger'
 import mergeSettings from './utils/merge_settings'
 import packageVersion from './utils/package_version'
+import parseCommandLineArguments from './utils/parse_command_line_arguments'
 import selectUpdates from './utils/select_updates'
 import { verifyAuditFix } from './utils/verify_audit_fix'
 import { verifyBelow } from './utils/verify_below'
@@ -25,7 +25,7 @@ import { verifyGroups } from './utils/verify_groups'
 import verifyPristineState from './utils/verify_pristine_state'
 import { verifyTarget } from './utils/verify_target'
 
-const commandLineArguments = commandLineArgs(commandLineArgsDefinitions)
+const commandLineArguments = parseCommandLineArguments()
 
 const auditFixOnly: boolean = commandLineArguments['audit-fix-only']
 const auditFixEnabled: boolean =
